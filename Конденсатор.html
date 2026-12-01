@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Конденсаторы — работа по физике</title>
+<style>
+  :root{
+    --bg:#f5f7fb; --card:#ffffff; --ink:#1c2333; --muted:#5a6478;
+    --accent:#2f6fed; --accent-soft:#e8f0ff; --line:#e2e8f2;
+  } 
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;}
+  header{background:linear-gradient(135deg,#2f6fed,#1b3fa0);color:#fff;padding:48px 20px 40px;text-align:center;}
+  header h1{margin:0 0 8px;font-size:2rem;letter-spacing:.5px;}
+  header p{margin:0;opacity:.9;font-size:1.05rem;}
+  main{max-width:900px;margin:-24px auto 60px;padding:0 16px;}
+  section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px 28px;margin-bottom:22px;box-shadow:0 4px 18px rgba(30,50,90,.06);}
+  h2{margin-top:0;font-size:1.35rem;color:var(--accent);border-bottom:2px solid var(--accent-soft);padding-bottom:8px;}
+  h3{font-size:1.05rem;margin-bottom:6px;}
+  p{margin:10px 0;}
+  ul,ol{margin:10px 0;padding-left:22px;}
+  li{margin:6px 0;}
+  .formula{background:var(--accent-soft);border-left:4px solid var(--accent);padding:12px 16px;border-radius:8px;font-size:1.15rem;text-align:center;margin:14px 0;font-family:"Cambria Math",Georgia,serif;}
+  .formula i{font-style:italic;}
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:.95rem;}
+  th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top;}
+  th{background:var(--accent-soft);color:#1b3fa0;}
+  tr:nth-child(even) td{background:#fafcff;}
+  .tag{display:inline-block;background:var(--accent-soft);color:var(--accent);font-size:.78rem;font-weight:600;padding:2px 10px;border-radius:20px;margin-right:6px;}
+  .note{background:#fff8e6;border-left:4px solid #f0b429;padding:10px 14px;border-radius:8px;font-size:.95rem;margin:14px 0;}
+  figure{margin:18px 0;}
+  figure svg{display:block;width:100%;height:auto;max-width:100%;margin:0 auto;background:#fbfcff;border-radius:10px;padding:10px;border:1px solid var(--line);}
+  figcaption{text-align:center;font-size:.85rem;color:var(--muted);margin-top:6px;}
+  .demo-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start;}
+  @media (max-width:700px){.demo-grid{grid-template-columns:1fr;}header h1{font-size:1.5rem;}section{padding:20px;}}
+  label{display:block;font-size:.9rem;color:var(--muted);margin-top:14px;}
+  input[type=range]{width:100%;accent-color:var(--accent);}
+  .val{font-weight:700;color:var(--accent);}
+  canvas{width:100%;background:#fbfcff;border:1px solid var(--line);border-radius:10px;}
+  .tau-box{background:var(--accent-soft);border-radius:10px;padding:12px 16px;margin-top:16px;text-align:center;font-size:1.05rem;}
+  .pros th{background:#e8ffe8;color:#2e7d32;}
+  .cons th{background:#ffebee;color:#c62828;}
+  footer{text-align:center;color:var(--muted);font-size:.9rem;padding:20px;}
+  @media print{header{background:#1b3fa0 !important;-webkit-print-color-adjust:exact;}section{box-shadow:none;page-break-inside:avoid;}.demo-grid{display:none;}}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Конденсаторы</h1>
+  <p>Устройство, принцип работы и применение в физике и электронике</p>
+</header>
+
+<main>
+
+  <!-- ===== 1 ===== -->
+  <section>
+    <h2>1. Что такое конденсатор</h2>
+    <p><b>Конденсатор</b> — это электрическое устройство, позволяющее накапливать и хранить электрический заряд. Он состоит из двух проводящих пластин (обкладок), разделённых диэлектриком.</p>
+    <p>Когда конденсатор заряжается, положительные и отрицательные заряды собираются на разных пластинах, создавая электрическое поле между ними.</p>
+    <p>Количественная характеристика этой способности — <b>электрическая ёмкость</b>:</p>
+    <div class="formula"><i>C</i> = <i>q</i> / <i>U</i></div>
+    <p>где <i>q</i> — заряд на обкладках, <i>U</i> — напряжение между ними. Ёмкость измеряется в фарадах (Ф).</p>
+    <p>Энергия, накопленная в электрическом поле конденсатора:</p>
+
+    <figure>
+      <svg viewBox="0 0 600 300" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <path d="M0,0 L8,4 L0,8 Z" fill="#f0b429"/>
+          </marker>
+        </defs>
+        <rect x="250" y="50" width="100" height="190" fill="#eef4ff" stroke="#c9d8f2" stroke-width="1.5"/>
+        <text x="300" y="275" text-anchor="middle" font-size="14" fill="#5a6478">диэлектрик (ε)</text>
+        <rect x="228" y="60" width="22" height="170" fill="#2f6fed" rx="3"/>
+        <rect x="350" y="60" width="22" height="170" fill="#2f6fed" rx="3"/>
+        <g fill="#fff" font-weight="bold" font-size="20" text-anchor="middle">
+          <text x="239" y="100">+</text>
+          <text x="239" y="140">+</text>
+          <text x="239" y="180">+</text>
+          <text x="239" y="220">+</text>
+        </g>
+        <g fill="#fff" font-weight="bold" font-size="22" text-anchor="middle">
+          <text x="361" y="100">−</text>
+          <text x="361" y="140">−</text>
+          <text x="361" y="180">−</text>
+          <text x="361" y="220">−</text>
+        </g>
+        <g stroke="#f0b429" stroke-width="1.8" marker-end="url(#arrow)">
+          <line x1="258" y1="90" x2="342" y2="90"/>
+          <line x1="258" y1="130" x2="342" y2="130"/>
+          <line x1="258" y1="170" x2="342" y2="170"/>
+          <line x1="258" y1="210" x2="342" y2="210"/>
+        </g>
+        <text x="360" y="70" font-size="14" fill="#f0b429" font-weight="bold">E</text>
+        <line x1="110" y1="145" x2="228" y2="145" stroke="#1c2333" stroke-width="2.5"/>
+        <line x1="372" y1="145" x2="500" y2="145" stroke="#1c2333" stroke-width="2.5"/>
+        <text x="100" y="150" text-anchor="end" font-size="15" fill="#1c2333" font-weight="bold">+q</text>
+        <text x="510" y="150" text-anchor="start" font-size="15" fill="#1c2333" font-weight="bold">−q</text>
+        <text x="239" y="40" text-anchor="middle" font-size="13" fill="#2f6fed">обкладка</text>
+        <text x="361" y="40" text-anchor="middle" font-size="13" fill="#2f6fed">обкладка</text>
+      </svg>
+      <figcaption>Строение: две проводящие обкладки и диэлектрик между ними; в поле — силовые линии E.</figcaption>
+    </figure>
+    <figure>
+      <img alt="Устройство конденсатора"
+          src="data:image/jpeg;base64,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"
+          style="display:block;width:100%;height:auto;max-width:100%;margin:0 auto;background:#fbfcff;border-radius:10px;padding:10px;border:1px solid var(--line);">    </figure>
+  </section>
+  <!-- ===== 2 ===== -->
+  <section>
+    <h2>2. Принцип работы</h2>
+    <p>Принцип работы конденсатора основан на свойствах диэлектрика и зарядов. Диэлектрик уменьшает электрическое поле, что позволяет накопить большее количество зарядов на пластинах. При подключении конденсатора к цепи с источником напряжения заряды начинают перемещаться между пластинами, заряжаясь и разряжаясь.</p>
+    <p>Когда конденсатор подключён к источнику напряжения, электроны заполняют одну пластину, создавая отрицательный заряд, тогда как другая пластина оказывается положительно заряженной. Заряды накапливаются на пластинах, пока напряжение между ними не станет равным напряжению источника.</p>
+    <p>Электрод с положительным зарядом называется <b>положительным электродом</b>, а электрод с отрицательным зарядом — <b>отрицательным электродом</b>. Диэлектрик между пластинами предотвращает протекание заряда и позволяет сохранять разность потенциалов.</p>
+
+    <h3>Ёмкость плоского конденсатора</h3>
+    <p>Величина ёмкости зависит от площади пластин, расстояния между ними и свойств диэлектрика:</p>
+    <div class="formula"><i>C</i> = ε<sub>0</sub> · ε · <i>S</i> / <i>d</i></div>
+    <p>где ε<sub>0</sub> ≈ 8,85·10<sup>−12</sup> Ф/м — электрическая постоянная, ε — относительная диэлектрическая проницаемость материала. Чем больше ёмкость конденсатора, тем больше заряда он может накопить при заданном напряжении.</p>
+  </section>
+
+  <!-- ===== 3 ===== -->
+  <section>
+    <h2>3. Классификация по типу диэлектрика</h2>
+    <p>Тип диэлектрика определяет ёмкость, рабочее напряжение, стабильность и область применения.</p>
+
+    <figure>
+      <svg viewBox="0 0 600 200" xmlns="http://www.w3.org/2000/svg">
+        <g transform="translate(20, 10)">
+          <ellipse cx="65" cy="70" rx="45" ry="55" fill="#f5d76e" stroke="#c9a227" stroke-width="2"/>
+          <ellipse cx="65" cy="70" rx="22" ry="28" fill="#e8b923" opacity="0.45"/>
+          <line x1="50" y1="125" x2="50" y2="155" stroke="#888" stroke-width="2"/>
+          <line x1="80" y1="125" x2="80" y2="155" stroke="#888" stroke-width="2"/>
+          <text x="65" y="185" text-anchor="middle" font-size="14" fill="#1c2333">Керамический</text>
+        </g>
+        <g transform="translate(160, 10)">
+          <rect x="15" y="10" width="100" height="115" rx="10" fill="#1a237e" stroke="#0d1257" stroke-width="2"/>
+          <rect x="15" y="10" width="20" height="115" fill="#283593" rx="10"/>
+          <text x="65" y="60" text-anchor="middle" font-size="20" fill="#ffeb3b" font-weight="bold">+</text>
+          <text x="65" y="90" text-anchor="middle" font-size="12" fill="#e8eaf6">470 мкФ</text>
+          <line x1="45" y1="125" x2="45" y2="155" stroke="#888" stroke-width="2"/>
+          <line x1="85" y1="125" x2="85" y2="155" stroke="#888" stroke-width="2"/>
+          <text x="65" y="185" text-anchor="middle" font-size="14" fill="#1c2333">Электролитический</text>
+        </g>
+        <g transform="translate(310, 10)">
+          <rect x="10" y="30" width="110" height="85" rx="6" fill="#ffb300" stroke="#e65100" stroke-width="2"/>
+          <rect x="10" y="30" width="110" height="22" fill="#ffe082" rx="6"/>
+          <text x="65" y="75" text-anchor="middle" font-size="12" fill="#4e342e">0.1 мкФ</text>
+          <text x="65" y="95" text-anchor="middle" font-size="11" fill="#4e342e">630 В</text>
+          <line x1="45" y1="115" x2="45" y2="155" stroke="#888" stroke-width="2"/>
+          <line x1="85" y1="115" x2="85" y2="155" stroke="#888" stroke-width="2"/>
+          <text x="65" y="185" text-anchor="middle" font-size="14" fill="#1c2333">Плёночный</text>
+        </g>
+        <g transform="translate(460, 10)">
+          <rect x="15" y="55" width="100" height="40" rx="3" fill="#d4b896" stroke="#8d6e63" stroke-width="2"/>
+          <rect x="15" y="55" width="18" height="40" fill="#a1887f"/>
+          <rect x="97" y="55" width="18" height="40" fill="#a1887f"/>
+          <text x="65" y="80" text-anchor="middle" font-size="11" fill="#1c2333">SMD</text>
+          <text x="65" y="185" text-anchor="middle" font-size="14" fill="#1c2333">Чип (SMD)</text>
+        </g>
+      </svg>
+      <figcaption>Основные «внешние» типы конденсаторов: керамика, электролит, плёнка, SMD.</figcaption>
+    </figure>
+
+    <ul>
+      <li><span class="tag">Керамические</span> компактные, надёжные, малые потери. Бывают высокочастотные и низкочастотные, прецизионные (C0G/NP0) и «ёмкие» (X7R, Y5V).</li>
+      <li><span class="tag">Электролитические</span> алюминиевые и танталовые. Очень большая ёмкость при малых габаритах, но обычно полярны и имеют ограниченный ресурс.</li>
+      <li><span class="tag">Плёночные</span> полипропилен, полистирол, полиэстер. Стабильны, с низкими потерями, хорошо работают при высоких напряжениях и токах.</li>
+      <li><span class="tag">Бумажные</span> и <span class="tag">металлобумажные</span> высокие рабочие напряжения, способность к самовосстановлению.</li>
+      <li><span class="tag">Слюдяные</span> высокая стабильность и точность, применяются в ВЧ- и прецизионных цепях.</li>
+      <li><span class="tag">SMD (чип)</span> для поверхностного монтажа: керамические, плёночные, танталовые.</li>
+    </ul>
+    <p>По возможности изменения ёмкости различают: <b>постоянные</b>, <b>переменные</b> (настройка контуров), <b>подстроечные</b> (разовая регулировка) и <b>нелинейные</b> (вариконды, ёмкость зависит от напряжения).</p>
+
+    <figure>
+      <svg viewBox="0 0 600 160" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <path d="M0,0 L8,4 L0,8 Z" fill="#2f6fed"/>
+          </marker>
+        </defs>
+        <g transform="translate(40,30)">
+          <line x1="20" y1="0" x2="20" y2="30" stroke="#1c2333" stroke-width="2.5"/>
+          <line x1="35" y1="0" x2="35" y2="30" stroke="#1c2333" stroke-width="2.5"/>
+          <line x1="0" y1="15" x2="20" y2="15" stroke="#1c2333" stroke-width="2"/>
+          <line x1="35" y1="15" x2="55" y2="15" stroke="#1c2333" stroke-width="2"/>
+          <text x="27" y="60" text-anchor="middle" font-size="12" fill="#5a6478">постоянный</text>
+        </g>
+        <g transform="translate(160,30)">
+          <line x1="20" y1="0" x2="20" y2="30" stroke="#1c2333" stroke-width="2.5"/>
+          <path d="M35,0 Q47,15 35,30" fill="none" stroke="#1c2333" stroke-width="2.5"/>
+          <line x1="0" y1="15" x2="20" y2="15" stroke="#1c2333" stroke-width="2"/>
+          <line x1="40" y1="15" x2="55" y2="15" stroke="#1c2333" stroke-width="2"/>
+          <text x="15" y="-4" font-size="14" fill="#e53935" font-weight="bold">+</text>
+          <text x="27" y="60" text-anchor="middle" font-size="12" fill="#5a6478">полярный</text>
+        </g>
+        <g transform="translate(280,30)">
+          <line x1="20" y1="0" x2="20" y2="30" stroke="#1c2333" stroke-width="2.5"/>
+          <line x1="35" y1="0" x2="35" y2="30" stroke="#1c2333" stroke-width="2.5"/>
+          <line x1="0" y1="15" x2="20" y2="15" stroke="#1c2333" stroke-width="2"/>
+          <line x1="35" y1="15" x2="55" y2="15" stroke="#1c2333" stroke-width="2"/>
+          <line x1="2" y1="38" x2="52" y2="-8" stroke="#2f6fed" stroke-width="1.8" marker-end="url(#arr3)"/>
+          <text x="27" y="60" text-anchor="middle" font-size="12" fill="#5a6478">переменный</text>
+        </g>
+        <g transform="translate(410,30)">
+          <line x1="20" y1="0" x2="20" y2="30" stroke="#1c2333" stroke-width="2.5"/>
+          <line x1="35" y1="0" x2="35" y2="30" stroke="#1c2333" stroke-width="2.5"/>
+          <line x1="0" y1="15" x2="20" y2="15" stroke="#1c2333" stroke-width="2"/>
+          <line x1="35" y1="15" x2="55" y2="15" stroke="#1c2333" stroke-width="2"/>
+          <line x1="2" y1="38" x2="52" y2="-8" stroke="#2f6fed" stroke-width="1.8"/>
+          <line x1="45" y1="-15" x2="59" y2="-1" stroke="#2f6fed" stroke-width="1.8"/>
+          <text x="27" y="60" text-anchor="middle" font-size="12" fill="#5a6478">подстроечный</text>
+        </g>
+        <text x="300" y="135" text-anchor="middle" font-size="13" fill="#1c2333" font-weight="bold">Условные обозначения на схемах</text>
+      </svg>
+      <figcaption>Как разные конденсаторы выглядят на принципиальной схеме.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ===== 4 ===== -->
+  <section>
+    <h2>4. Применение в электрических схемах</h2>
+
+    <h3>4.1. Таймер NE555</h3>
+    <p>В таймере NE555 конденсатор играет две разные роли:</p>
+    <ul>
+      <li><b>Времязадающий конденсатор.</b> Таймер отслеживает напряжение на нём: конденсатор заряжается через резистор, и при достижении порога (например, 2/3 напряжения питания) схема срабатывает. Здесь важны стабильность ёмкости и низкая утечка — иначе «уползает» время. Подходят плёночные, прецизионные керамические (C0G/NP0) и танталовые конденсаторы.</li>
+      <li><b>Блокировочный конденсатор.</b> Ставится между питанием и землёй рядом с микросхемой и гасит высокочастотные помехи в моменты переключения. Обычно это керамика 0,1 мкФ.</li>
+    </ul>
+    <div class="note">Керамику X7R/X5R в времязадающей цепи лучше не использовать: её ёмкость сильно зависит от напряжения и температуры, и таймер будет нестабильным.</div>
+
+    <h3>4.2. Умножитель напряжения</h3>
+    <p>В умножителях (схема Кокрофта — Уолтона, генератор Маркса, катушка Тесла, а также телевизоры с электронно-лучевыми кинескопами) конденсаторы поочерёдно заряжаются и «подбрасывают» напряжение всё выше. Здесь главное — <b>высокое рабочее напряжение</b> и стойкость к импульсным токам. Применяют высоковольтные керамические и плёночные конденсаторы.
+</p>
+
+    <figure>
+      <svg viewBox="0 0 750 350" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <g id="diode">
+            <polygon points="-12,-8 -12,8 12,0" fill="#1976d2"/>
+            <line x1="12" y1="-8" x2="12" y2="8" stroke="#1976d2" stroke-width="3"/>
+          </g>
+        </defs>
+        <g stroke="#2e7d32" stroke-width="2.5" fill="none" stroke-linecap="round">
+          <line x1="60" y1="125" x2="60" y2="100"/>
+          <line x1="60" y1="175" x2="60" y2="200"/>
+          <line x1="60" y1="100" x2="120" y2="100"/>
+          <line x1="130" y1="100" x2="170" y2="100"/>
+          <line x1="170" y1="100" x2="290" y2="100"/>
+          <line x1="300" y1="100" x2="350" y2="100"/>
+          <line x1="350" y1="100" x2="470" y2="100"/>
+          <line x1="480" y1="100" x2="530" y2="100"/>
+          <line x1="530" y1="100" x2="620" y2="100"/>
+          <line x1="60" y1="200" x2="200" y2="200"/>
+          <line x1="210" y1="200" x2="260" y2="200"/>
+          <line x1="260" y1="200" x2="380" y2="200"/>
+          <line x1="390" y1="200" x2="440" y2="200"/>
+          <line x1="440" y1="200" x2="560" y2="200"/>
+          <line x1="570" y1="200" x2="620" y2="200"/>
+          <line x1="60" y1="200" x2="170" y2="100"/>
+          <line x1="170" y1="100" x2="260" y2="200"/>
+          <line x1="260" y1="200" x2="350" y2="100"/>
+          <line x1="350" y1="100" x2="440" y2="200"/>
+          <line x1="440" y1="200" x2="530" y2="100"/>
+          <line x1="530" y1="100" x2="620" y2="200"/>
+          <line x1="620" y1="200" x2="620" y2="260"/>
+          <line x1="620" y1="260" x2="510" y2="260"/>
+          <line x1="450" y1="260" x2="60" y2="260"/>
+          <line x1="60" y1="260" x2="60" y2="200"/>
+          <line x1="60" y1="200" x2="60" y2="215"/>
+          <line x1="45" y1="215" x2="75" y2="215"/>
+          <line x1="50" y1="220" x2="70" y2="220"/>
+          <line x1="55" y1="225" x2="65" y2="225"/>
+        </g>
+        <circle cx="60" cy="150" r="25" fill="#fff" stroke="#1976d2" stroke-width="2.5"/>
+        <path d="M45,150 Q52.5,135 60,150 Q67.5,165 75,150" fill="none" stroke="#1976d2" stroke-width="2.5"/>
+        <g stroke="#1976d2" stroke-width="3" stroke-linecap="round">
+          <line x1="120" y1="85" x2="120" y2="115"/>
+          <line x1="130" y1="85" x2="130" y2="115"/>
+          <line x1="200" y1="185" x2="200" y2="215"/>
+          <line x1="210" y1="185" x2="210" y2="215"/>
+          <line x1="290" y1="85" x2="290" y2="115"/>
+          <line x1="300" y1="85" x2="300" y2="115"/>
+          <line x1="380" y1="185" x2="380" y2="215"/>
+          <line x1="390" y1="185" x2="390" y2="215"/>
+          <line x1="470" y1="85" x2="470" y2="115"/>
+          <line x1="480" y1="85" x2="480" y2="115"/>
+          <line x1="560" y1="185" x2="560" y2="215"/>
+          <line x1="570" y1="185" x2="570" y2="215"/>
+        </g>
+        <use href="#diode" transform="translate(115,150) rotate(-42.3)"/>
+        <use href="#diode" transform="translate(215,150) rotate(48.0)"/>
+        <use href="#diode" transform="translate(305,150) rotate(-48.0)"/>
+        <use href="#diode" transform="translate(395,150) rotate(48.0)"/>
+        <use href="#diode" transform="translate(485,150) rotate(-48.0)"/>
+        <use href="#diode" transform="translate(575,150) rotate(48.0)"/>
+        <rect x="450" y="250" width="60" height="20" fill="#fff" stroke="#1976d2" stroke-width="2.5" rx="2"/>
+        <g fill="#d32f2f">
+          <circle cx="60" cy="200" r="4"/>
+          <circle cx="170" cy="100" r="4"/>
+          <circle cx="260" cy="200" r="4"/>
+          <circle cx="350" cy="100" r="4"/>
+          <circle cx="440" cy="200" r="4"/>
+          <circle cx="530" cy="100" r="4"/>
+          <circle cx="620" cy="200" r="4"/>
+          <circle cx="620" cy="100" r="4"/>
+        </g>
+        <g font-family="sans-serif" font-size="14" fill="#1c2333">
+          <text x="25" y="155" text-anchor="end" font-size="18" font-style="italic">u</text>
+          <text x="125" y="75" text-anchor="middle">C1</text>
+          <text x="205" y="235" text-anchor="middle">C2</text>
+          <text x="295" y="75" text-anchor="middle">C3</text>
+          <text x="385" y="235" text-anchor="middle">C4</text>
+          <text x="475" y="75" text-anchor="middle">C5</text>
+          <text x="565" y="235" text-anchor="middle">C6</text>
+          <text x="90" y="125" text-anchor="middle">D1</text>
+          <text x="235" y="125" text-anchor="middle">D2</text>
+          <text x="325" y="125" text-anchor="middle">D3</text>
+          <text x="415" y="125" text-anchor="middle">D4</text>
+          <text x="505" y="125" text-anchor="middle">D5</text>
+          <text x="595" y="125" text-anchor="middle">D6</text>
+          <text x="480" y="245" text-anchor="middle">R</text>
+          <text x="640" y="155" text-anchor="start" font-size="16">Vout</text>
+        </g>
+      </svg>
+      <figcaption>Схема умножителя Кокрофта–Уолтона (3 каскада).</figcaption>
+    </figure>
+
+    <h3>4.3. Фильтрация помех и шума</h3>
+    <p>Обычно работают в паре:</p>
+    <ul>
+      <li><b>Электролитический</b> конденсатор большой ёмкости сглаживает низкочастотные пульсации питания;</li>
+      <li><b>Керамический</b> конденсатор малой ёмкости (0,1 мкФ) стоит параллельно и «съедает» быстрые высокочастотные выбросы.</li>
+    </ul>
+    <p>Вместе они образуют фильтр, который пропускает постоянное напряжение и подавляет переменные помехи.</p>
+
+    <figure>
+      <svg viewBox="0 0 500 290" xmlns="http://www.w3.org/2000/svg">
+        <line x1="40" y1="60" x2="460" y2="60" stroke="#e53935" stroke-width="2.5"/>
+        <text x="30" y="65" text-anchor="end" font-size="14" fill="#e53935" font-weight="bold">Vcc</text>
+        <line x1="40" y1="230" x2="460" y2="230" stroke="#1c2333" stroke-width="2.5"/>
+        <text x="30" y="235" text-anchor="end" font-size="14" fill="#1c2333" font-weight="bold">GND</text>
+        <line x1="150" y1="60" x2="150" y2="110" stroke="#1c2333" stroke-width="2"/>
+        <line x1="130" y1="110" x2="170" y2="110" stroke="#2f6fed" stroke-width="3.5"/>
+        <path d="M130,125 Q150,140 170,125" fill="none" stroke="#2f6fed" stroke-width="3.5"/>
+        <line x1="150" y1="135" x2="150" y2="230" stroke="#1c2333" stroke-width="2"/>
+        <text x="115" y="108" font-size="16" fill="#e53935" font-weight="bold">+</text>
+        <text x="150" y="258" text-anchor="middle" font-size="13" fill="#2f6fed">электролит</text>
+        <text x="150" y="274" text-anchor="middle" font-size="12" fill="#5a6478">большая ёмкость, НЧ</text>
+        <line x1="330" y1="60" x2="330" y2="130" stroke="#1c2333" stroke-width="2"/>
+        <line x1="310" y1="130" x2="350" y2="130" stroke="#2f6fed" stroke-width="3.5"/>
+        <line x1="310" y1="145" x2="350" y2="145" stroke="#2f6fed" stroke-width="3.5"/>
+        <line x1="330" y1="145" x2="330" y2="230" stroke="#1c2333" stroke-width="2"/>
+        <text x="330" y="258" text-anchor="middle" font-size="13" fill="#2f6fed">керамика</text>
+        <text x="330" y="274" text-anchor="middle" font-size="12" fill="#5a6478">малая ёмкость, ВЧ</text>
+        <text x="250" y="30" text-anchor="middle" font-size="14" fill="#1c2333" font-weight="bold">Пара конденсаторов на входе питания</text>
+        <circle cx="150" cy="60" r="4" fill="#e53935"/>
+        <circle cx="330" cy="60" r="4" fill="#e53935"/>
+        <circle cx="150" cy="230" r="4" fill="#1c2333"/>
+        <circle cx="330" cy="230" r="4" fill="#1c2333"/>
+      </svg>
+      <figcaption>Электролит + керамика параллельно: один гасит НЧ-пульсации, второй — ВЧ-иголки и шум.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ===== 5 ===== -->
+  <section>
+    <h2>5. Применение в физике и технике</h2>
+    <p>Конденсаторы широко применяются в физике благодаря их способности хранить и выделять энергию в электрическом поле. Они играют важную роль во многих электрических и электронных устройствах.</p>
+    <ul>
+      <li><b>Электрические цепи.</b> Конденсаторы используются как временные элементы хранения энергии: их заряжают и разряжают для фильтрации сигналов или создания задержки электрического импульса. Также они служат для сглаживания переменного тока и стабилизации напряжения.</li>
+      <li><b>Электрические моторы.</b> Конденсаторы используются для пуска двигателя: создают временное повышение напряжения, необходимое для запуска, и затем отключаются.</li>
+      <li><b>Электроакустические системы.</b> Конденсаторы применяются в фильтрах для подавления определённых частот сигналов.</li>
+      <li><b>Радиопередатчики и приёмники.</b> Конденсаторы используются для синхронизации сигналов, фильтрации шума и усиления сигналов.</li>
+      <li><b>Медицинская техника.</b> Например, в электрокардиографах — для записи электрической активности сердца.</li>
+      <li><b>Радиотехника и телекоммуникации.</b> Фильтрация, согласование, колебательные контуры, создание таймеров и генераторов.</li>
+    </ul>
+  </section>
+
+  <!-- ===== 6 ===== -->
+  <section>
+    <h2>6. Применение за пределами электрических схем</h2>
+
+    <h3>Акустика: конденсаторный микрофон</h3>
+    <p>Тонкая мембрана и неподвижная пластина образуют конденсатор. Звуковая волна колеблет мембрану — меняется ёмкость — это преобразуется в электрический сигнал. Такие микрофоны дают высокую точность звукопередачи и используются в студиях.</p>
+
+    <figure>
+      <svg viewBox="0 0 600 240" xmlns="http://www.w3.org/2000/svg">
+        <g stroke="#2f6fed" stroke-width="2.5" fill="none" stroke-linecap="round">
+          <path d="M40,120 Q60,95 60,120 Q60,145 40,120"/>
+          <path d="M75,120 Q100,80 100,120 Q100,160 75,120"/>
+          <path d="M110,120 Q140,65 140,120 Q140,175 110,120"/>
+        </g>
+        <text x="90" y="205" text-anchor="middle" font-size="13" fill="#2f6fed">звуковая волна</text>
+        <rect x="185" y="60" width="7" height="120" fill="#1c2333" rx="3"/>
+        <text x="188" y="205" text-anchor="middle" font-size="13" fill="#1c2333">мембрана</text>
+        <text x="188" y="222" text-anchor="middle" font-size="11" fill="#5a6478">(колеблется)</text>
+        <g fill="#f0b429">
+          <circle cx="210" cy="75" r="2.5"/>
+          <circle cx="210" cy="95" r="2.5"/>
+          <circle cx="210" cy="115" r="2.5"/>
+          <circle cx="210" cy="135" r="2.5"/>
+          <circle cx="210" cy="155" r="2.5"/>
+          <circle cx="210" cy="175" r="2.5"/>
+        </g>
+        <rect x="228" y="60" width="7" height="120" fill="#1c2333" rx="3"/>
+        <text x="210" y="45" text-anchor="middle" font-size="13" fill="#f0b429" font-weight="bold">C ≈ пФ</text>
+        <text x="300" y="20" text-anchor="middle" font-size="13" fill="#1c2333" font-weight="bold">Конденсаторный микрофон: мембрана + неподвижная обкладка = конденсатор</text>
+      </svg>
+      <figcaption>Звук колеблет мембрану → меняется зазор и ёмкость → меняется заряд/напряжение → электрический сигнал.</figcaption>
+    </figure>
+
+    <h3>Сенсоры</h3>
+    <p>Внешнее воздействие (давление, ускорение, деформация) меняет геометрию конденсатора, а значит, и его ёмкость. Так работают акселерометры в смартфонах и подушках безопасности, датчики давления, ёмкостные сенсорные экраны и «электронная кожа» роботов.</p>
+
+    <h3>Промышленная обработка материалов</h3>
+    <p>Мощный разряд батареи конденсаторов в жидкости создаёт ударную волну (электрогидравлический эффект). Это применяется для штамповки металла, дробления материалов и очистки литья.</p>
+
+    <h3>Энергетика и транспорт: суперконденсаторы</h3>
+    <p>Ионисторы ёмкостью в тысячи фарад запасают энергию и отдают её очень быстро. Их используют для рекуперации энергии торможения в транспорте, пиковых нагрузок и сглаживания выработки возобновляемых источников.</p>
+
+    <figure>
+      <svg viewBox="0 0 600 220" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr2" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto">
+            <path d="M0,0 L10,5 L0,10 Z" fill="#2f6fed"/>
+          </marker>
+        </defs>
+        <rect x="30" y="70" width="140" height="80" rx="10" fill="#e8f0ff" stroke="#2f6fed" stroke-width="2"/>
+        <text x="100" y="103" text-anchor="middle" font-size="14" fill="#1c2333" font-weight="bold">Торможение</text>
+        <text x="100" y="123" text-anchor="middle" font-size="12" fill="#5a6478">кинетическая</text>
+        <text x="100" y="139" text-anchor="middle" font-size="12" fill="#5a6478">энергия</text>
+        <line x1="180" y1="110" x2="222" y2="110" stroke="#2f6fed" stroke-width="3" marker-end="url(#arr2)"/>
+        <text x="200" y="100" text-anchor="middle" font-size="11" fill="#2f6fed">заряд</text>
+        <g transform="translate(230, 60)">
+          <rect x="0" y="0" width="140" height="100" rx="10" fill="#fff8e6" stroke="#f0b429" stroke-width="2"/>
+          <text x="70" y="28" text-anchor="middle" font-size="13" fill="#1c2333" font-weight="bold">Суперконденсатор</text>
+          <line x1="50" y1="50" x2="50" y2="82" stroke="#f0b429" stroke-width="3"/>
+          <line x1="70" y1="50" x2="70" y2="82" stroke="#f0b429" stroke-width="3"/>
+          <line x1="90" y1="50" x2="90" y2="82" stroke="#f0b429" stroke-width="3"/>
+          <text x="70" y="96" text-anchor="middle" font-size="10" fill="#5a6478">тысячи фарад</text>
+        </g>
+        <line x1="380" y1="110" x2="422" y2="110" stroke="#2f6fed" stroke-width="3" marker-end="url(#arr2)"/>
+        <text x="400" y="100" text-anchor="middle" font-size="11" fill="#2f6fed">разряд</text>
+        <rect x="430" y="70" width="140" height="80" rx="10" fill="#e8ffe8" stroke="#43a047" stroke-width="2"/>
+        <text x="500" y="103" text-anchor="middle" font-size="14" fill="#1c2333" font-weight="bold">Разгон</text>
+        <text x="500" y="123" text-anchor="middle" font-size="12" fill="#5a6478">пиковая</text>
+        <text x="500" y="139" text-anchor="middle" font-size="12" fill="#5a6478">мощность</text>
+        <text x="300" y="30" text-anchor="middle" font-size="14" fill="#1c2333" font-weight="bold">Суперконденсатор в транспорте: рекуперация энергии</text>
+        <text x="300" y="200" text-anchor="middle" font-size="12" fill="#5a6478">заряжается за секунды · отдаёт энергию мгновенно</text>
+      </svg>
+      <figcaption>Энергия торможения идёт в суперконденсатор, а при разгоне — обратно в двигатель.</figcaption>
+    </figure>
+
+    <h3>Импульсные лазеры и ускорители</h3>
+    <p>Батареи высоковольтных конденсаторов накапливают энергию и за наносекунды отдают её в активную среду лазера или в ускоритель частиц.</p>
+  </section>
+
+  <!-- ===== 7 ===== -->
+  <section>
+    <h2>7. Заключение</h2>
+    <p>Конденсатор — универсальный элемент, физика работы которого основана на накоплении заряда и энергии электрического поля. От свойств диэлектрика зависят ёмкость, рабочее напряжение и стабильность, а значит, и область применения: от фильтрации помех в цепи питания до накопления энергии в мощных импульсных устройствах и работы сенсоров.</p>
+    <p>Благодаря своим свойствам хранить и выделять энергию в электрическом поле, конденсаторы являются неотъемлемой частью множества электрических устройств и систем.</p>
+  </section>
+
+</main>
+
+<script>
+(function(){
+  const rRange = document.getElementById('rRange');
+  const cRange = document.getElementById('cRange');
+  const rVal   = document.getElementById('rVal');
+  const cVal   = document.getElementById('cVal');
+  const tauVal = document.getElementById('tauVal');
+  const t5Val  = document.getElementById('t5Val');
+  const canvas = document.getElementById('graph');
+  const ctx    = canvas.getContext('2d');
+  const fmt = (v, d=1) => v.toFixed(d).replace('.', ',');
+
+  function draw(){
+    const R = +rRange.value * 1000;
+    const C = +cRange.value * 1e-6;
+    const tau = R * C;
+
+    rVal.textContent = (+rRange.value) + ' кОм';
+    cVal.textContent = (+cRange.value) + ' мкФ';
+    tauVal.textContent = tau >= 1 ? fmt(tau,2) + ' с' : fmt(tau*1000,1) + ' мс';
+    const t5 = 5*tau;
+    t5Val.textContent = t5 >= 1 ? fmt(t5,2) + ' с' : fmt(t5*1000,0) + ' мс';
+
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0,0,W,H);
+    const padL = 46, padR = 16, padT = 18, padB = 34;
+    const x0 = padL, x1 = W - padR, y0 = padT, y1 = H - padB;
+
+    ctx.strokeStyle = '#e2e8f2'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 5; i++){
+      const x = x0 + (x1-x0) * i/5;
+      ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y1); ctx.stroke();
+      ctx.fillStyle = '#5a6478'; ctx.font = '12px Segoe UI'; ctx.textAlign = 'center';
+      ctx.fillText(i + 'τ', x, y1 + 18);
+    }
+    for (let i = 0; i <= 4; i++){
+      const y = y1 - (y1-y0) * i/4;
+      ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+      ctx.fillStyle = '#5a6478'; ctx.textAlign = 'right';
+      ctx.fillText((i*25) + '%', x0 - 8, y + 4);
+    }
+    ctx.strokeStyle = '#9aa6bb'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0, y1); ctx.lineTo(x1, y1); ctx.stroke();
+
+    ctx.strokeStyle = '#2f6fed'; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    const steps = 300;
+    for (let i = 0; i <= steps; i++){
+      const tTau = 5 * i / steps;
+      const u = 1 - Math.exp(-tTau);
+      const x = x0 + (x1-x0) * (tTau/5);
+      const y = y1 - (y1-y0) * u;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    const xTau = x0 + (x1-x0) * (1/5);
+    const yTau = y1 - (y1-y0) * (1 - Math.exp(-1));
+    ctx.setLineDash([5,4]); ctx.strokeStyle = '#f0b429'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(x0, yTau); ctx.lineTo(xTau, yTau); ctx.lineTo(xTau, y1); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#f0b429';
+    ctx.beginPath(); ctx.arc(xTau, yTau, 4, 0, Math.PI*2); ctx.fill();
+
+    ctx.fillStyle = '#1c2333'; ctx.font = 'bold 13px Segoe UI'; ctx.textAlign = 'left';
+    ctx.fillText('U на конденсаторе', x0 + 6, y0 + 16);
+  }
+
+  rRange.addEventListener('input', draw);
+  cRange.addEventListener('input', draw);
+  draw();
+})();
+</script>
+</body>
+</html>
