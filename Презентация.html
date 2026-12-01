@@ -1,1 +1,935 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Применение ИИ в образовании — Конденсаторы</title>
+<style>
+  :root{
+    --bg:#0a0e18;
+    --card:#ffffff;
+    --ink:#0a0e18;
+    --muted:#3f4859;
+    --accent:#2f6fed;
+    --accent-soft:#e8f0ff;
+    --line:#d8e1f0;
+    --warn:#f0b429;
+    --grad:linear-gradient(135deg,#2f6fed 0%,#1b3fa0 100%);
+    --grad-soft:linear-gradient(135deg,#eaf1ff 0%,#dbe6ff 100%);
+  }
+  .scheme-img{
+    display:block;
+    width:50%;
+    max-width:520px;
+    height:auto;
+    margin:14px auto;
+    border-radius:10px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{
+    height:100%; overflow:hidden;
+    font-family:"Segoe UI",Roboto,Arial,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.6;
+  }
 
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background:
+      radial-gradient(ellipse 900px 700px at 15% 10%, rgba(47,111,237,.20), transparent 60%),
+      radial-gradient(ellipse 800px 600px at 90% 90%, rgba(27,63,160,.18), transparent 60%),
+      linear-gradient(180deg, #0a0e18 0%, #0f1526 100%);
+    z-index:-2;
+  }
+  body::after{
+    content:"";
+    position:fixed; inset:0;
+    background-image:
+      linear-gradient(rgba(79,140,255,.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(79,140,255,.05) 1px, transparent 1px);
+    background-size:56px 56px;
+    mask-image:radial-gradient(ellipse at center, #000 20%, transparent 75%);
+    z-index:-1;
+    pointer-events:none;
+  }
+
+  .stage{
+    position:relative; width:100%; height:100vh;
+    display:flex; align-items:center; justify-content:center;
+  }
+
+  .slide{
+    position:absolute; inset:0; margin:auto;
+    width:min(96vw, 1480px);
+    height:min(92vh, 880px);
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:18px;
+    box-shadow:
+      0 2px 4px rgba(0,0,0,.2),
+      0 30px 80px rgba(0,0,0,.55);
+    padding:clamp(40px,3.8vw,72px) clamp(48px,5.4vw,96px);
+    opacity:0;
+    transform:translateX(60px) scale(.985);
+    transition:opacity .45s cubic-bezier(.4,0,.2,1), transform .45s cubic-bezier(.4,0,.2,1);
+    pointer-events:none;
+    overflow-y:auto;
+    scrollbar-width:thin;
+    scrollbar-color:var(--accent) transparent;
+    color:var(--ink);
+  }
+  .slide::-webkit-scrollbar{width:8px;}
+  .slide::-webkit-scrollbar-thumb{background:var(--accent);border-radius:999px;}
+  .slide.active{
+    opacity:1; transform:translateX(0) scale(1);
+    pointer-events:auto; z-index:2;
+  }
+  .slide.prev{
+    transform:translateX(-60px) scale(.985);
+    opacity:0;
+  }
+
+  .slide::before{
+    content:""; position:absolute; top:0; left:0;
+    width:220px; height:5px;
+    background:var(--grad);
+    border-radius:18px 0 5px 0;
+  }
+
+  .kicker{
+    display:inline-flex; align-items:center; gap:10px;
+    font-size:clamp(13px,1vw,16px);
+    letter-spacing:.18em; text-transform:uppercase;
+    font-weight:700;
+    color:var(--accent);
+    background:var(--accent-soft);
+    padding:8px 16px;
+    border-radius:20px;
+    margin-bottom:22px;
+    border:1px solid rgba(47,111,237,.22);
+  }
+  .kicker::before{
+    content:""; width:8px; height:8px;
+    border-radius:50%; background:var(--accent);
+    box-shadow:0 0 0 4px rgba(47,111,237,.2);
+    animation:pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%,100%{box-shadow:0 0 0 4px rgba(47,111,237,.2);}
+    50%{box-shadow:0 0 0 8px rgba(47,111,237,.06);}
+  }
+
+  h1{
+    font-size:clamp(34px,3.2vw,60px);
+    line-height:1.14; font-weight:800;
+    letter-spacing:-.015em;
+    color:var(--ink);
+    margin-bottom:20px;
+  }
+  h1 em{
+    font-style:normal;
+    background:var(--grad);
+    -webkit-background-clip:text;
+    background-clip:text;
+    -webkit-text-fill-color:transparent;
+  }
+
+  h2{
+    position:relative;
+    font-size:clamp(28px,2.4vw,44px);
+    font-weight:800;
+    color:var(--ink);
+    margin-bottom:28px;
+    padding-bottom:16px;
+    display:flex;
+    align-items:center;
+    gap:16px;
+    letter-spacing:-.01em;
+  }
+  h2::before{
+    content:"";
+    width:7px; height:34px;
+    background:var(--grad);
+    border-radius:4px;
+    flex-shrink:0;
+  }
+  h2::after{
+    content:"";
+    position:absolute;
+    left:23px; right:0; bottom:0;
+    height:2px;
+    background:linear-gradient(90deg, var(--accent), rgba(47,111,237,.15) 70%, transparent);
+    border-radius:2px;
+  }
+
+  p{
+    font-size:clamp(18px,1.4vw,24px);
+    line-height:1.7;
+    margin:12px 0;
+    color:var(--ink);
+  }
+  p strong{ color:var(--ink); font-weight:800; }
+
+  .subtitle{
+    color:var(--muted);
+    font-size:clamp(18px,1.45vw,26px);
+    line-height:1.6;
+    margin-bottom:28px;
+    max-width:84%;
+  }
+
+  .lead{
+    position:relative;
+    font-size:clamp(19px,1.55vw,27px);
+    line-height:1.55;
+    color:var(--ink);
+    padding:26px 30px 26px 34px;
+    background:var(--grad-soft);
+    border-radius:0 14px 14px 0;
+    margin:14px 0;
+    font-weight:500;
+  }
+  .lead::before{
+    content:"";
+    position:absolute;
+    left:0; top:0; bottom:0;
+    width:6px;
+    background:var(--grad);
+  }
+
+  .goal{
+    position:relative;
+    background:linear-gradient(135deg,#f5f9ff 0%,#eef4ff 55%,#e6efff 100%);
+    border:1px solid #d6e2f6;
+    border-radius:14px;
+    padding:28px 34px;
+    font-size:clamp(18px,1.45vw,25px);
+    line-height:1.6;
+    color:var(--ink);
+    overflow:hidden;
+  }
+  .goal::before{
+    content:"";
+    position:absolute;
+    left:0; top:0; bottom:0;
+    width:6px;
+    background:var(--grad);
+  }
+  .goal strong{ color:var(--accent); font-weight:800; }
+
+  .note{
+    position:relative;
+    background:linear-gradient(135deg,#fffbf0 0%,#fff4d6 100%);
+    border:1px solid #f5e0a3;
+    border-left:4px solid var(--warn);
+    padding:20px 26px;
+    border-radius:10px;
+    font-size:clamp(16px,1.2vw,21px);
+    line-height:1.6;
+    margin-top:24px;
+    color:#3a2e00;
+  }
+  .note strong{ color:#7a5a00; }
+
+  .grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+  }
+  .card{
+    position:relative;
+    background:#fafbff;
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:24px 28px;
+    font-size:clamp(16px,1.2vw,21px);
+    line-height:1.6;
+    color:var(--muted);
+  }
+  .card strong{
+    display:flex; align-items:center; gap:12px;
+    color:var(--ink);
+    font-size:clamp(18px,1.35vw,24px);
+    font-weight:800;
+    margin-bottom:10px;
+  }
+  .card strong::before{
+    content:"";
+    width:10px; height:10px;
+    border-radius:50%;
+    background:var(--grad);
+    flex-shrink:0;
+    box-shadow:0 0 0 4px rgba(47,111,237,.15);
+  }
+  .card ul{ list-style:none; padding:0; }
+  .card ul li{
+    position:relative;
+    padding-left:20px;
+    margin:6px 0;
+    color:var(--ink);
+  }
+  .card ul li::before{
+    content:"";
+    position:absolute;
+    left:0; top:0.7em;
+    width:8px; height:2px;
+    background:var(--accent);
+    border-radius:2px;
+  }
+  .card code, p code{
+    background:var(--accent-soft);
+    color:var(--accent);
+    padding:2px 8px;
+    border-radius:6px;
+    font-family:"Consolas","Courier New",monospace;
+    font-size:.92em;
+    font-weight:600;
+  }
+
+  .steps{
+    list-style:none;
+    counter-reset:step;
+    padding:0;
+    display:grid;
+    gap:12px;
+  }
+  .steps li{
+    counter-increment:step;
+    position:relative;
+    padding:18px 24px 18px 76px;
+    background:#fafbff;
+    border:1px solid var(--line);
+    border-radius:12px;
+    font-size:clamp(17px,1.3vw,22px);
+    color:var(--ink);
+    line-height:1.5;
+  }
+  .steps li::before{
+    content:counter(step);
+    position:absolute;
+    left:24px; top:50%;
+    transform:translateY(-50%);
+    width:36px; height:36px;
+    display:flex; align-items:center; justify-content:center;
+    background:var(--grad);
+    color:#fff;
+    font-weight:800;
+    font-size:16px;
+    border-radius:10px;
+  }
+
+  .nav{
+    position:fixed;
+    bottom:22px; left:50%;
+    transform:translateX(-50%);
+    display:flex; align-items:center; gap:10px;
+    background:rgba(20,26,43,.85);
+    backdrop-filter:blur(20px) saturate(180%);
+    -webkit-backdrop-filter:blur(20px) saturate(180%);
+    border:1px solid rgba(79,140,255,.25);
+    padding:8px 14px;
+    border-radius:999px;
+    z-index:10;
+    box-shadow:0 10px 36px rgba(0,0,0,.5);
+  }
+  .nav button{
+    width:42px; height:42px;
+    border:none;
+    border-radius:50%;
+    background:rgba(79,140,255,.15);
+    color:#4f8cff;
+    font-size:22px;
+    cursor:pointer;
+    transition:all .2s;
+    display:flex; align-items:center; justify-content:center;
+    font-weight:700;
+  }
+  .nav button:hover:not(:disabled){
+    background:var(--grad);
+    color:#fff;
+    transform:scale(1.08);
+  }
+  .nav button:disabled{ opacity:.3; cursor:not-allowed; }
+  .counter{
+    color:#eef2fb;
+    font-size:15px;
+    min-width:72px;
+    text-align:center;
+    letter-spacing:.06em;
+    font-weight:700;
+  }
+  .counter span:first-child{ color:#4f8cff; }
+  .nav .sep{
+    width:1px; height:26px;
+    background:rgba(79,140,255,.25);
+    margin:0 4px;
+  }
+  .nav .fs svg{
+    width:18px; height:18px;
+    fill:none;
+    stroke:currentColor;
+    stroke-width:2;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+  }
+
+  .dots{
+    position:fixed;
+    top:22px; right:22px;
+    display:flex; gap:8px;
+    z-index:10;
+    background:rgba(20,26,43,.75);
+    backdrop-filter:blur(12px);
+    -webkit-backdrop-filter:blur(12px);
+    padding:9px 14px;
+    border-radius:999px;
+    border:1px solid rgba(79,140,255,.2);
+    box-shadow:0 6px 24px rgba(0,0,0,.4);
+  }
+  .dot{
+    width:10px; height:10px;
+    border-radius:50%;
+    background:#2a3550;
+    cursor:pointer;
+    transition:all .22s;
+  }
+  .dot:hover{ background:#3a4670; }
+  .dot.active{
+    background:#4f8cff;
+    transform:scale(1.4);
+    box-shadow:0 0 0 3px rgba(79,140,255,.25);
+  }
+
+  .hint kbd{
+    display:inline-block;
+    padding:2px 9px;
+    border:1px solid rgba(79,140,255,.28);
+    background:rgba(79,140,255,.08);
+    border-radius:5px;
+    font-size:12px;
+    margin:0 3px;
+    color:#4f8cff;
+    font-family:inherit;
+    font-weight:600;
+  }
+
+  /* ===== Финальный слайд: Итог ===== */
+  .result-grid{
+    display:grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap:clamp(20px,2.6vw,40px);
+    align-items:start;
+  }
+  .result-text p{ margin:12px 0; }
+  .result-text .lead{ margin-top:0; }
+
+  .result-facts{
+    display:flex;
+    gap:12px;
+    margin-top:24px;
+    flex-wrap:wrap;
+  }
+  .fact{
+    flex:1 1 140px;
+    background:var(--accent-soft);
+    border:1px solid rgba(47,111,237,.22);
+    border-radius:12px;
+    padding:14px 16px;
+    text-align:center;
+  }
+  .fact b{
+    display:block;
+    font-size:clamp(18px,1.5vw,24px);
+    color:var(--accent);
+    font-weight:800;
+    margin-bottom:4px;
+    line-height:1.2;
+  }
+  .fact span{
+    font-size:clamp(13px,1vw,15px);
+    color:var(--muted);
+  }
+
+  .qr-card{
+    background:linear-gradient(160deg,#f5f9ff 0%,#e6efff 100%);
+    border:1px solid #d6e2f6;
+    border-radius:16px;
+    padding:clamp(16px,1.6vw,24px);
+    text-align:center;
+  }
+  .qr-title{
+    font-size:clamp(14px,1.05vw,17px);
+    font-weight:800;
+    color:var(--ink);
+    text-transform:uppercase;
+    letter-spacing:.12em;
+    margin-bottom:14px;
+  }
+  .qr-wrap{
+    background:#fff;
+    padding:10px;
+    border-radius:12px;
+    display:inline-block;
+    box-shadow:0 6px 20px rgba(47,111,237,.15);
+  }
+  .qr-img{
+    display:block;
+    width:clamp(140px,12vw,190px);
+    height:auto;
+    aspect-ratio:1/1;
+    object-fit:contain;
+    border-radius:6px;
+    background:#fff;
+  }
+  .qr-link{
+    display:block;
+    margin-top:14px;
+    font-size:clamp(11px,.9vw,13px);
+    color:var(--accent);
+    text-decoration:none;
+    font-weight:700;
+    padding:10px 12px;
+    background:#fff;
+    border-radius:10px;
+    border:1px solid rgba(47,111,237,.22);
+    transition:background .2s, color .2s;
+    line-height:1.4;
+    word-break:break-word;
+  }
+  .qr-link:hover{
+    background:var(--accent);
+    color:#fff;
+  }
+
+  @media (max-width:820px){
+    .result-grid{ grid-template-columns:1fr; }
+  }
+
+  @page{ size:A4 landscape; margin:10mm; }
+  @media print{
+    body::before, body::after{ display:none; }
+    html,body{ overflow:visible; height:auto; background:#fff !important;
+      -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
+    .stage{ display:block; height:auto; }
+    .slide{
+      position:relative;
+      opacity:1 !important;
+      transform:none !important;
+      page-break-after:always;
+      width:100%; height:auto; min-height:100vh;
+      box-shadow:none; border-radius:0; border:none;
+      padding:14mm 16mm;
+    }
+    .slide::before{ display:none; }
+    .nav, .dots, .hint{ display:none; }
+    body{ font-size:11pt; }
+    h1{ font-size:22pt; }
+    h2{ font-size:15pt; }
+    .goal, .note, .card, .steps li{
+      break-inside:avoid; page-break-inside:avoid;
+    }
+  }
+
+  @media (max-width:720px){
+    .slide{ padding:32px 24px; width:94vw; height:90vh; }
+    h1{ font-size:26px; }
+    h2{ font-size:22px; }
+    p, .card, .steps li{ font-size:16px; }
+    .grid{ grid-template-columns:1fr; }
+    .subtitle{ max-width:100%; }
+    .hint{ display:none; }
+    .dots{ padding:7px 10px; gap:6px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="dots" id="dots"></div>
+
+<div class="stage">
+
+  <!-- 1 · ТИТУЛ -->
+  <section class="slide active">
+    <div class="kicker">Проект по ИИ в образовании</div>
+    <h1>Применение ИИ на примере темы <em>«Конденсаторы»</em></h1>
+    <div class="goal">
+      <strong>Автор:</strong> Данилов Денис<br>
+      <strong>Группа:</strong> 26 ИИС<br>
+    </div>
+  </section>
+
+  <!-- 2 · ЦЕЛЬ И ЗАДАЧИ -->
+  <section class="slide">
+    <h2>Цель и задачи</h2>
+    <p class="lead">
+      Цель проекта — показать на практике, как ИИ помогает в образовании:
+      от сбора материала до готового учебного продукта.
+    </p>
+    <div class="grid" style="margin-top:22px;">
+      <div class="card">
+        <strong>Задачи</strong>
+        <ul>
+          <li>Собрать и проверить материал по теме</li>
+          <li>Оформить его в виде сайта-презентации</li>
+          <li>Разобраться, где ИИ реально помогает, а где мешает</li>
+        </ul>
+      </div>
+      <div class="card">
+        <strong>Что считается результатом</strong>
+        <ul>
+          <li>Рабочий одностраничный сайт</li>
+          <li>Понятная структура и навигация</li>
+          <li>Выводы об использовании ИИ</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · ИСТОЧНИКИ -->
+  <section class="slide">
+    <h2>Источники</h2>
+    <p class="subtitle" style="margin-bottom:20px;">
+      Сначала — на что я опирался в работе.
+    </p>
+    <div class="grid">
+      <div class="card">
+        <strong>Учебные материалы</strong>
+        <ul>
+          <li>Учебники и справочники по теме</li>
+          <li>Конспекты и рабочие материалы</li>
+        </ul>
+      </div>
+      <div class="card">
+        <strong>Методички</strong>
+        <ul>
+          <li>Методические указания к реферату</li>
+          <li>Памятки по программированию</li>
+        </ul>
+      </div>
+      <div class="card">
+        <strong>Про ИИ</strong>
+        <ul>
+          <li>Материалы о возможностях и ограничениях ИИ</li>
+          <li>Примеры использования в учёбе</li>
+        </ul>
+      </div>
+      <div class="card">
+        <strong>Тех. документация</strong>
+        <ul>
+          <li>MDN Web Docs — HTML, CSS, JS</li>
+          <li>Примеры одностраничных сайтов</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note">
+      <strong>ИИ тоже использовал:</strong> DeepSeek и Claude — для структуры текста,
+      проверки формулировок и расчёта координат для рисунков.
+    </div>
+  </section>
+
+  <!-- 4 · КАК ПРИШЁЛ К САЙТУ -->
+  <section class="slide">
+    <h2>Как пришёл к сайту</h2>
+    <p class="lead">
+      Сначала планировал обычную презентацию. Запасным вариантом был QR-код:
+      если техника подведёт — открыл по коду, и всё под рукой.
+    </p>
+    <p style="margin-top:22px;">
+      Но потом подумал: зачем усложнять? Можно сразу сделать <strong>сайт на HTML</strong> —
+      один файл, открывается в любом браузере, легко правится.
+    </p>
+    <div class="note" style="margin-top:22px;">
+      <strong>Итог:</strong> QR-код оказался отличной страховкой, но основным форматом
+      я выбрал сайт — он удобнее и выглядит современнее.
+    </div>
+  </section>
+
+  <!-- 5 · ЭТАПЫ РАБОТЫ -->
+  <section class="slide">
+    <h2>Этапы работы</h2>
+    <p class="subtitle" style="margin-bottom:20px;">
+      Работа шла по шагам — от идеи до готового файла.
+    </p>
+    <ol class="steps">
+      <li><b>Выбор темы и формата</b> — определился, что делаю сайт, а не слайды.</li>
+      <li><b>Сбор материала</b> — источники, учебники, проверка фактов.</li>
+      <li><b>Структура</b> — разбил содержание на смысловые блоки.</li>
+      <li><b>Оформление</b> — палитра, CSS-переменные, общий стиль.</li>
+      <li><b>Код и навигация</b> — слайды, переключение, адаптив.</li>
+      <li><b>Проверка</b> — тесты в разных браузерах и на телефоне.</li>
+    </ol>
+  </section>
+
+  <!-- 6 · КАК ИИ ПОМОГАЛ -->
+  <section class="slide">
+    <h2>Как ИИ помогал на каждом этапе</h2>
+    <div class="grid">
+      <div class="card">
+        <strong>Текст</strong>
+        <ul>
+          <li>Черновые формулировки и сокращение лишнего</li>
+          <li>Проверка логики изложения</li>
+          <li>Подсказки по структуре слайдов</li>
+        </ul>
+      </div>
+      <div class="card">
+        <strong>Код</strong>
+        <ul>
+          <li>Помощь с HTML-разметкой</li>
+          <li>Подсказки по CSS: сетки, переменные, адаптив</li>
+          <li>Разбор ошибок и объяснение, что не так</li>
+        </ul>
+      </div>
+      <div class="card">
+        <strong>Рисунки</strong>
+        <ul>
+          <li>Перевод картинки в координаты</li>
+          <li>Подсказки по SVG-фигурам</li>
+        </ul>
+      </div>
+      <div class="card">
+        <strong>Проверка</strong>
+        <ul>
+          <li>Поиск опечаток и неточностей</li>
+          <li>Вопросы «а понятно ли это читателю»</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note">
+      <strong>Главное:</strong> ИИ давал черновики и подсказки, но решения и финальный текст — был за мной.
+    </div>
+  </section>
+
+  <!-- 7 · ЦВЕТА И СТИЛЬ -->
+  <section class="slide">
+    <h2>Цвета и стиль</h2>
+    <p class="lead">
+      Дальше — оформление. Цвета взял из готовой палитры, чтобы не было случайных
+      оттенков и всё смотрелось цельно.
+    </p>
+    <p style="margin-top:22px;">
+      Стиль собрал на <strong>CSS-классах</strong>. Все цвета и отступы вынес в переменные
+      в <code>:root</code> — поменял один раз, и обновилось на всех слайдах.
+    </p>
+    <div class="grid" style="margin-top:22px;">
+      <div class="card">
+        <strong>Палитра</strong>
+        Синий акцент, светлый фон, тёмный текст — из готового списка.
+      </div>
+      <div class="card">
+        <strong>Стиль</strong>
+        Единые CSS-классы для слайдов, карточек и списков.
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 · СХЕМА САЙТА -->
+  <section class="slide">
+    <h2>Схема сайта</h2>
+    <p class="subtitle" style="margin-bottom:20px;">
+      Логика простая: от идеи — к сложностям и выводам. Ничего лишнего.
+    </p>
+    <ol class="steps">
+      <li><b>Цель и задачи</b> — зачем этот проект.</li>
+      <li><b>Источники</b> — на что опирался.</li>
+      <li><b>Путь к сайту</b> — от презентации и QR-кода к HTML.</li>
+      <li><b>Этапы и роль ИИ</b> — как шла работа.</li>
+      <li><b>Сложности</b> — что не получалось и как решал.</li>
+      <li><b>Итог</b> — что получилось и что дальше.</li>
+    </ol>
+  </section>
+
+  <!-- 9 · СЛОЖНОСТИ -->
+  <section class="slide">
+    <h2>Сложности</h2>
+    <p class="lead">
+      Главная сложность — рисунки. Не получалось аккуратно собрать их в HTML
+      через <code>&lt;figure&gt;</code>.
+    </p>
+    <p style="margin-top:22px;">
+      Пришлось рисовать в <strong>Paint</strong>, а потом с помощью ИИ переводить
+      картинку в координаты пикселей и точек — и заново собирать уже в коде.
+    </p>
+    <p style="margin-top:16px;">
+      Ещё одна сложность — <strong>формулировки</strong>: ИИ иногда давал гладкий,
+      но пустой текст. Приходилось переписывать своими словами.
+    </p>
+  </section>
+
+  <!-- 10 · ПЛЮСЫ И МИНУСЫ ИИ -->
+  <section class="slide">
+    <h2>Плюсы и минусы ИИ в образовании</h2>
+    <div class="grid">
+      <div class="card">
+        <strong>Плюсы</strong>
+        <ul>
+          <li>Быстрые черновики и идеи</li>
+          <li>Помощь с кодом и ошибками</li>
+          <li>Экономия времени на рутине</li>
+          <li>Объяснение сложного простыми словами</li>
+        </ul>
+      </div>
+      <div class="card">
+        <strong>Минусы</strong>
+        <ul>
+          <li>Может уверенно выдать неверный факт</li>
+          <li>Гладкий, но пустой текст</li>
+          <li>Риск, что перестаёшь думать сам</li>
+          <li>Нужно всё проверять</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note">
+      <strong>Вывод:</strong> ИИ — это инструмент, а не замена. Он ускоряет работу,
+      но проверять и решать всё равно человеку.
+    </div>
+  </section>
+
+  <!-- 11 · ИТОГ -->
+  <section class="slide">
+    <h2>Итог</h2>
+    <div class="result-grid">
+      <div class="result-text">
+        <p class="lead">
+          ИИ — универсальный помощник в изучении физики: он объясняет теорию,
+          подбирает примеры, строит схемы, проверяет формулы и помогает
+          готовить учебные материалы.
+        </p>
+        <p>
+          Тема «Конденсаторы» стала практическим примером: из первых набросков
+          и прототипов получился готовый продукт — сайт, который работает
+          и открывается в любом браузере.
+        </p>
+        <div class="result-facts">
+          <div class="fact">
+            <b>1 файл</b>
+            <span>весь проект</span>
+          </div>
+          <div class="fact">
+            <b>0 установок</b>
+            <span>открывается сразу</span>
+          </div>
+          <div class="fact">
+            <b>Любой браузер</b>
+            <span>без зависимостей</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="qr-card">
+        <div class="qr-title">Открыть продукт</div>
+        <div class="qr-wrap">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=0&data=https%3A%2F%2Fqwer12341231.github.io%2Fsite%2F%D0%9A%D0%BE%D0%BD%D0%B4%D0%B5%D0%BD%D1%81%D0%B0%D1%82%D0%BE%D1%80.html"
+               alt="QR-код на сайт «Конденсаторы»"
+               class="qr-img"
+               loading="lazy">
+        </div>
+        <a class="qr-link"
+           href="https://qwer12341231.github.io/site/Конденсатор.html"
+           target="_blank"
+           rel="noopener">
+          qwer12341231.github.io/site/<br>Конденсатор.html
+        </a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- НАВИГАЦИЯ -->
+<div class="nav" id="nav">
+  <button id="prevBtn" aria-label="Назад">‹</button>
+  <div class="counter"><span id="curNum">1</span> / <span id="totalNum">11</span></div>
+  <button id="nextBtn" aria-label="Вперёд">›</button>
+  <div class="sep"></div>
+  <button class="fs" id="fsBtn" aria-label="На весь экран">
+    <svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+  </button>
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const dotsWrap = document.getElementById('dots');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const curNum = document.getElementById('curNum');
+  const totalNum = document.getElementById('totalNum');
+  const fsBtn = document.getElementById('fsBtn');
+  let current = 0;
+
+  slides.forEach((_, i) => {
+    const dot = document.createElement('span');
+    dot.className = 'dot' + (i === 0 ? ' active' : '');
+    dot.addEventListener('click', () => goTo(i));
+    dotsWrap.appendChild(dot);
+  });
+  const dots = Array.from(dotsWrap.children);
+
+  function updateUI() {
+    slides.forEach((s, i) => {
+      s.classList.toggle('active', i === current);
+      s.classList.toggle('prev', i < current);
+    });
+    dots.forEach((d, i) => d.classList.toggle('active', i === current));
+    curNum.textContent = current + 1;
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === slides.length - 1;
+  }
+
+  function goTo(index) {
+    if (index < 0 || index >= slides.length) return;
+    current = index;
+    updateUI();
+  }
+
+  prevBtn.addEventListener('click', () => goTo(current - 1));
+  nextBtn.addEventListener('click', () => goTo(current + 1));
+
+  // ===== Прокрутка колёсиком мыши =====
+  let wheelLock = false;
+
+  document.addEventListener('wheel', (e) => {
+    const slide = slides[current];
+
+    const canScrollDown = slide.scrollTop + slide.clientHeight < slide.scrollHeight - 2;
+    const canScrollUp   = slide.scrollTop > 2;
+    if (e.deltaY > 0 && canScrollDown) return;
+    if (e.deltaY < 0 && canScrollUp)   return;
+
+    e.preventDefault();
+    if (wheelLock) return;
+    if (Math.abs(e.deltaY) < 8) return;
+
+    wheelLock = true;
+    goTo(current + (e.deltaY > 0 ? 1 : -1));
+    setTimeout(() => { wheelLock = false; }, 500);
+  }, { passive: false });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
+      e.preventDefault(); goTo(current + 1);
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') {
+      e.preventDefault(); goTo(current - 1);
+    } else if (e.key === 'Home') {
+      e.preventDefault(); goTo(0);
+    } else if (e.key === 'End') {
+      e.preventDefault(); goTo(slides.length - 1);
+    } else if (e.key === 'f' || e.key === 'F' || e.key === 'а' || e.key === 'А') {
+      e.preventDefault(); toggleFullscreen();
+    }
+  });
+
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.();
+    } else {
+      document.exitFullscreen?.();
+    }
+  }
+  fsBtn.addEventListener('click', toggleFullscreen);
+
+  totalNum.textContent = slides.length;
+  updateUI();
+</script>
+
+</body>
+</html>
