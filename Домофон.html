@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Проект «Домофон» на Arduino</title>
+<style>
+  /* ============================================
+     ПЕРЕМЕННЫЕ ТЕМЫ
+     ============================================ */
+  :root {
+    --bg: #1a0d05;
+    --card: #ffffff;
+    --ink: #1f1105;
+    --muted: #5c4025;
+    --accent: #f97316;
+    --accent-soft: #ffedd5;
+    --accent-light: #fb923c;
+    --line: #f5dcc0;
+    --warn: #eab308;
+
+    --grad: linear-gradient(135deg, #f97316 0%, #c2410c 100%);
+    --grad-soft: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%);
+
+    --accent-rgb: 249, 115, 22;
+    --accent-dark-rgb: 194, 65, 12;
+    --accent-light-rgb: 251, 146, 60;
+    --nav-bg-rgb: 30, 15, 5;
+  }
+
+  /* ============================================
+     БАЗОВЫЕ СТИЛИ
+     ============================================ */
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html,
+  body {
+    height: 100%;
+    overflow: hidden;
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 900px 700px at 15% 10%, rgba(var(--accent-rgb), 0.22), transparent 60%),
+      radial-gradient(ellipse 800px 600px at 90% 90%, rgba(var(--accent-dark-rgb), 0.24), transparent 60%),
+      linear-gradient(180deg, #1a0d05 0%, #2a1508 100%);
+    z-index: -2;
+  }
+
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(var(--accent-light-rgb), 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(var(--accent-light-rgb), 0.05) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse at center, #000 20%, transparent 75%);
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  /* ============================================
+     СЦЕНА И СЛАЙДЫ
+     ============================================ */
+  .stage {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: min(96vw, 1480px);
+    height: min(92vh, 880px);
+    padding: clamp(40px, 3.8vw, 72px) clamp(48px, 5.4vw, 96px);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    box-shadow:
+      0 2px 4px rgba(0, 0, 0, 0.2),
+      0 30px 80px rgba(0, 0, 0, 0.55);
+    color: var(--ink);
+    opacity: 0;
+    transform: translateX(60px) scale(0.985);
+    transition:
+      opacity 0.45s cubic-bezier(0.4, 0, 0.2, 1),
+      transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+    pointer-events: none;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--accent) transparent;
+  }
+
+  .slide::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  .slide::-webkit-scrollbar-thumb {
+    background: var(--accent);
+    border-radius: 999px;
+  }
+
+  .slide.active {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+    pointer-events: auto;
+    z-index: 2;
+  }
+
+  .slide.prev {
+    transform: translateX(-60px) scale(0.985);
+    opacity: 0;
+  }
+
+  .slide::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 220px;
+    height: 5px;
+    background: var(--grad);
+    border-radius: 18px 0 5px 0;
+  }
+
+  /* ============================================
+     ТИПОГРАФИКА
+     ============================================ */
+  h1 {
+    font-size: clamp(34px, 3.2vw, 60px);
+    line-height: 1.14;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    margin-bottom: 20px;
+  }
+
+  h1 em {
+    font-style: normal;
+    background: var(--grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  h2 {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding-bottom: 16px;
+    margin-bottom: 26px;
+    font-size: clamp(28px, 2.4vw, 44px);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+
+  h2::before {
+    content: "";
+    flex-shrink: 0;
+    width: 7px;
+    height: 34px;
+    background: var(--grad);
+    border-radius: 4px;
+  }
+
+  h2::after {
+    content: "";
+    position: absolute;
+    left: 23px;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), rgba(var(--accent-rgb), 0.15) 70%, transparent);
+    border-radius: 2px;
+  }
+
+  p {
+    margin: 12px 0;
+    font-size: clamp(18px, 1.4vw, 24px);
+    line-height: 1.7;
+    color: var(--ink);
+  }
+
+  p strong {
+    color: var(--ink);
+    font-weight: 800;
+  }
+
+  .subtitle {
+    max-width: 84%;
+    margin-bottom: 24px;
+    font-size: clamp(18px, 1.45vw, 26px);
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  /* ============================================
+     КОМПОНЕНТЫ
+     ============================================ */
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 22px;
+    padding: 8px 16px;
+    font-size: clamp(13px, 1vw, 16px);
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border: 1px solid rgba(var(--accent-rgb), 0.22);
+    border-radius: 20px;
+  }
+
+  .kicker::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.2);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.2); }
+    50%      { box-shadow: 0 0 0 8px rgba(var(--accent-rgb), 0.06); }
+  }
+
+  .lead {
+    position: relative;
+    margin: 14px 0;
+    padding: 26px 30px 26px 34px;
+    font-size: clamp(19px, 1.55vw, 27px);
+    font-weight: 500;
+    line-height: 1.55;
+    color: var(--ink);
+    background: var(--grad-soft);
+    border-radius: 0 14px 14px 0;
+  }
+
+  .lead::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 6px;
+    background: var(--grad);
+  }
+
+  .goal {
+    position: relative;
+    overflow: hidden;
+    padding: 28px 34px;
+    font-size: clamp(18px, 1.45vw, 25px);
+    line-height: 1.6;
+    color: var(--ink);
+    background: linear-gradient(135deg, #fffaf3 0%, #fff3e3 55%, #ffe8cc 100%);
+    border: 1px solid #f3d9b8;
+    border-radius: 14px;
+  }
+
+  .goal::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 6px;
+    background: var(--grad);
+  }
+
+  .goal strong {
+    color: var(--accent);
+    font-weight: 800;
+  }
+
+  .note {
+    position: relative;
+    margin-top: 22px;
+    padding: 20px 26px;
+    font-size: clamp(16px, 1.2vw, 21px);
+    line-height: 1.6;
+    color: #3a2e00;
+    background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+    border: 1px solid #f0d78a;
+    border-left: 4px solid var(--warn);
+    border-radius: 10px;
+  }
+
+  .note strong {
+    color: #7a5a00;
+  }
+
+  .note.danger {
+    color: #3a0d0d;
+    background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+    border-color: #fecaca;
+    border-left-color: #ef4444;
+  }
+
+  .note.danger strong {
+    color: #991b1b;
+  }
+
+  /* ============================================
+     СЕТКА И КАРТОЧКИ
+     ============================================ */
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+
+  .card {
+    position: relative;
+    padding: 20px 24px;
+    font-size: clamp(16px, 1.2vw, 21px);
+    line-height: 1.6;
+    color: var(--muted);
+    background: #fffaf3;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+  }
+
+  .card strong {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+    font-size: clamp(18px, 1.35vw, 24px);
+    font-weight: 800;
+    color: var(--ink);
+  }
+
+  .card strong::before {
+    content: "";
+    flex-shrink: 0;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--grad);
+    box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.15);
+  }
+
+  .card ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .card ul li {
+    position: relative;
+    margin: 5px 0;
+    padding-left: 20px;
+    color: var(--ink);
+  }
+
+  .card ul li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.7em;
+    width: 8px;
+    height: 2px;
+    background: var(--accent);
+    border-radius: 2px;
+  }
+
+  .card code,
+  p code {
+    padding: 2px 8px;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.92em;
+    font-weight: 600;
+    color: #9a3412;
+    background: var(--accent-soft);
+    border-radius: 6px;
+  }
+
+  /* ============================================
+     БЛОК КОДА
+     ============================================ */
+  .code {
+    margin: 14px 0;
+    padding: 18px 22px;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: clamp(12px, 0.92vw, 16px);
+    line-height: 1.6;
+    color: #dbe7ff;
+    background: #0b1220;
+    border: 1px solid #1e2a44;
+    border-radius: 12px;
+    box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.06);
+    white-space: pre;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #3b82f6 transparent;
+  }
+
+  .code::-webkit-scrollbar {
+    height: 7px;
+  }
+
+  .code::-webkit-scrollbar-thumb {
+    background: #3b82f6;
+    border-radius: 999px;
+  }
+
+  .code .c { color: #7c8db5; }
+  .code .k { color: #7dd3fc; }
+  .code .s { color: #fcd34d; }
+  .code .n { color: #c4b5fd; }
+
+  /* ============================================
+     НУМЕРОВАННЫЕ ШАГИ
+     ============================================ */
+  .steps {
+    display: grid;
+    gap: 10px;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+
+  .steps li {
+    counter-increment: step;
+    position: relative;
+    padding: 14px 22px 14px 70px;
+    font-size: clamp(16px, 1.25vw, 21px);
+    line-height: 1.5;
+    color: var(--ink);
+    background: #fffaf3;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+
+  .steps li::before {
+    content: counter(step);
+    position: absolute;
+    left: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    font-size: 15px;
+    font-weight: 800;
+    color: #fff;
+    background: var(--grad);
+    border-radius: 10px;
+  }
+
+  /* ============================================
+     ИЗОБРАЖЕНИЯ
+     ============================================ */
+  .scheme-img {
+    display: block;
+    width: 100%;
+    max-width: 980px;
+    height: auto;
+    margin: 12px auto;
+    border-radius: 10px;
+  }
+
+  .photo-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(var(--accent-rgb), 0.18);
+  }
+
+  /* ============================================
+     ФИНАЛЬНЫЙ СЛАЙД
+     ============================================ */
+  .final-lead {
+    position: relative;
+    margin: 0 0 22px;
+    padding: 28px 34px 28px 38px;
+    font-size: clamp(20px, 1.7vw, 29px);
+    font-weight: 500;
+    line-height: 1.55;
+    color: var(--ink);
+    background: var(--grad-soft);
+    border-radius: 0 16px 16px 0;
+  }
+
+  .final-lead::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 6px;
+    background: var(--grad);
+  }
+
+  .result-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 24px;
+  }
+
+  .fact {
+    flex: 1 1 160px;
+    padding: 18px;
+    text-align: center;
+    background: var(--accent-soft);
+    border: 1px solid rgba(var(--accent-rgb), 0.22);
+    border-radius: 12px;
+  }
+
+  .fact b {
+    display: block;
+    margin-bottom: 6px;
+    font-size: clamp(22px, 1.8vw, 30px);
+    font-weight: 800;
+    line-height: 1.2;
+    color: var(--accent);
+  }
+
+  .fact span {
+    font-size: clamp(13px, 1vw, 16px);
+    color: var(--muted);
+  }
+
+  .final-close {
+    position: relative;
+    margin-top: 24px;
+    padding: 22px 28px;
+    font-size: clamp(18px, 1.45vw, 25px);
+    font-weight: 500;
+    line-height: 1.55;
+    color: var(--ink);
+    background: linear-gradient(135deg, #fffaf3 0%, #ffe8cc 100%);
+    border: 1px solid #f3d9b8;
+    border-left: 4px solid var(--accent);
+    border-radius: 12px;
+  }
+
+  .final-close strong {
+    color: var(--accent);
+    font-weight: 800;
+  }
+
+  /* ============================================
+     НАВИГАЦИЯ
+     ============================================ */
+  .nav {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    background: rgba(var(--nav-bg-rgb), 0.85);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid rgba(var(--accent-light-rgb), 0.28);
+    border-radius: 999px;
+    box-shadow: 0 10px 36px rgba(0, 0, 0, 0.5);
+    z-index: 10;
+  }
+
+  .nav button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--accent-light);
+    background: rgba(var(--accent-light-rgb), 0.15);
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .nav button:hover:not(:disabled) {
+    color: #fff;
+    background: var(--grad);
+    transform: scale(1.08);
+  }
+
+  .nav button:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  .nav .sep {
+    width: 1px;
+    height: 26px;
+    margin: 0 4px;
+    background: rgba(var(--accent-light-rgb), 0.25);
+  }
+
+  .nav .fs svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .counter {
+    min-width: 72px;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #ffedd5;
+  }
+
+  .counter span:first-child {
+    color: var(--accent-light);
+  }
+
+  .dots {
+    position: fixed;
+    top: 22px;
+    right: 22px;
+    display: flex;
+    gap: 8px;
+    padding: 9px 14px;
+    background: rgba(var(--nav-bg-rgb), 0.75);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(var(--accent-light-rgb), 0.22);
+    border-radius: 999px;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+    z-index: 10;
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #3a2412;
+    cursor: pointer;
+    transition: all 0.22s;
+  }
+
+  .dot:hover {
+    background: #5c3a1a;
+  }
+
+  .dot.active {
+    background: var(--accent-light);
+    transform: scale(1.4);
+    box-shadow: 0 0 0 3px rgba(var(--accent-light-rgb), 0.28);
+  }
+
+  /* ============================================
+     ПЕЧАТЬ
+     ============================================ */
+  @page {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+
+  @media print {
+    body::before,
+    body::after {
+      display: none;
+    }
+
+    html,
+    body {
+      height: auto;
+      overflow: visible;
+      background: #fff !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    body {
+      font-size: 11pt;
+    }
+
+    .stage {
+      display: block;
+      height: auto;
+    }
+
+    .slide {
+      position: relative;
+      width: 100%;
+      height: auto;
+      min-height: 100vh;
+      padding: 14mm 16mm;
+      opacity: 1 !important;
+      transform: none !important;
+      box-shadow: none;
+      border: none;
+      border-radius: 0;
+      page-break-after: always;
+    }
+
+    .slide::before {
+      display: none;
+    }
+
+    .nav,
+    .dots {
+      display: none;
+    }
+
+    h1 { font-size: 22pt; }
+    h2 { font-size: 15pt; }
+
+    .goal,
+    .note,
+    .card,
+    .steps li,
+    .code {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+  }
+
+  /* ============================================
+     МОБИЛЬНЫЕ
+     ============================================ */
+  @media (max-width: 720px) {
+    .slide {
+      width: 94vw;
+      height: 90vh;
+      padding: 32px 24px;
+    }
+
+    h1 { font-size: 26px; }
+    h2 { font-size: 22px; }
+
+    p,
+    .card,
+    .steps li {
+      font-size: 16px;
+    }
+
+    .grid {
+      grid-template-columns: 1fr;
+    }
+
+    .subtitle {
+      max-width: 100%;
+    }
+
+    .dots {
+      padding: 7px 10px;
+      gap: 6px;
+    }
+
+    .code {
+      padding: 14px 16px;
+      font-size: 12px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="dots" id="dots"></div>
+
+<div class="stage">
+  <!-- 1 · ТИТУЛ -->
+  <section class="slide active">
+    <div class="kicker">Проект «Домофон»</div>
+    <h1>Домофон на Arduino с <em>RFID-доступом</em></h1>
+    <p class="subtitle">
+    
+    </p>
+    <!-- <p class="subtitle">
+      Работающий макет: поднёс свою карту — дверь открылась.
+    </p> -->
+    <div class="goal">
+      <strong>Автор:</strong> Данилов Денис<br>
+      <strong>Группа:</strong> 26 ИИС<br>
+    </div>
+  </section>
+
+  <!-- 2 · ЦЕЛЬ И ЗАДАЧИ -->
+  <section class="slide">
+    <h2>Цель и задачи</h2>
+    <p class="lead">
+      Цель — собрать своими руками рабочий макет домофона, который
+      открывает замок по карте и защищается от подбора.
+    </p>
+    <div class="grid" style="margin-top:20px;">
+      <div class="card">
+        <strong>Задачи, которые стояли</strong>
+        <ul>
+          <li>Разобраться, как работает RFID-считыватель: помогали статьи и учебные материалы, а ИИ ускорил разбор модуля и сократил время разработки</li>
+          <li>Подключить модули к Arduino по SPI</li>
+          <li>Написать прошивку: чтение UID и логика доступа</li>
+          <li>Собрать и отладить макет</li>
+        </ul>
+      </div>
+      <div class="card">
+        <strong>Что получилось</strong>
+        <ul>
+          <li>Замок на сервоприводе открывается на 3 секунды</li>
+          <li>Зелёный и красный светодиод показывают статус</li>
+          <li>Пьезо-динамик даёт звуковые сигналы</li>
+          <li>После 3 неверных карт — режим сигнализации</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · КОМПОНЕНТЫ -->
+  <section class="slide">
+    <h2>Из чего собран проект</h2>
+    <p class="subtitle" style="margin-bottom:18px;">
+      Шесть основных узлов — всё есть в любом наборе для начинающих.
+    </p>
+    <div class="grid">
+      <div class="card">
+        <strong>Arduino Uno</strong>
+        <ul>
+          <li>Мозг проекта — ATmega328P (Arduino UNO), питание 5 В</li>
+          <li>Сюда подключено всё остальное</li>
+        </ul>
+      </div>
+      <div class="card">
+        <strong>RFID-модуль RC522</strong>
+        <ul>
+          <li>Считыватель карт на 13,56 МГц</li>
+          <li>Работает по SPI, питание <b>3,3 В</b></li>
+        </ul>
+      </div>
+      <div class="card">
+        <strong>Сервопривод</strong>
+        <ul>
+          <li>Играет роль замка двери</li>
+          <li>0° — закрыто, 90° — открыто</li>
+        </ul>
+      </div>
+      <div class="card">
+        <strong>Два светодиода</strong>
+        <ul>
+          <li>Зелёный — доступ разрешён</li>
+          <li>Красный — отказ и сигнализация</li>
+          <li>Резисторы по 220 Ом в цепи</li>
+        </ul>
+      </div>
+      <div class="card">
+        <strong>Пьезо-динамик</strong>
+        <ul>
+          <li>Приветственный бип при входе</li>
+          <li>Низкий тон при отказе</li>
+        </ul>
+      </div>
+      <div class="card">
+        <strong>Мелочёвка</strong>
+        <ul>
+          <li>Макетная плата и провода</li>
+          <li>Карта и брелок MIFARE</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · СХЕМА -->
+  <section class="slide">
+    <h2>Схема подключения</h2>
+
+    <svg class="scheme-img" viewBox="0 0 900 430" role="img"
+         aria-label="Блок-схема подключения модулей к Arduino Uno">
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5"
+                markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#f97316"/>
+        </marker>
+      </defs>
+
+      <rect x="60" y="118" width="180" height="76" rx="38"
+            fill="#ffedd5" stroke="#f97316" stroke-width="2"/>
+      <text x="150" y="148" text-anchor="middle" font-size="15" font-weight="700"
+            fill="#1f1105" font-family="Segoe UI,Roboto,Arial,sans-serif">Карта / брелок</text>
+      <text x="150" y="170" text-anchor="middle" font-size="12"
+            fill="#5c4025" font-family="Segoe UI,Roboto,Arial,sans-serif">MIFARE 13,56 МГц</text>
+
+      <path d="M242,156 L326,198" stroke="#f97316" stroke-width="2"
+            stroke-dasharray="6 5" fill="none" marker-end="url(#ah)"/>
+
+      <rect x="330" y="152" width="200" height="112" rx="12"
+            fill="#fff7ed" stroke="#c2410c" stroke-width="2.5"/>
+      <text x="430" y="196" text-anchor="middle" font-size="18" font-weight="800"
+            fill="#1f1105" font-family="Segoe UI,Roboto,Arial,sans-serif">Arduino Uno</text>
+      <text x="430" y="220" text-anchor="middle" font-size="12"
+            fill="#5c4025" font-family="Segoe UI,Roboto,Arial,sans-serif">ATmega328P · 5 В</text>
+      <text x="430" y="240" text-anchor="middle" font-size="12"
+            fill="#c2410c" font-family="Segoe UI,Roboto,Arial,sans-serif">SPI + GPIO</text>
+
+      <g stroke="#f97316" stroke-width="2" fill="none">
+        <path d="M532,208 L658,43"/>
+        <path d="M532,208 L658,123"/>
+        <path d="M532,208 L658,203"/>
+        <path d="M532,208 L658,283"/>
+        <path d="M532,208 L658,363"/>
+      </g>
+      <g fill="#f97316">
+        <circle cx="530" cy="208" r="4"/>
+        <circle cx="660" cy="43" r="4"/>
+        <circle cx="660" cy="123" r="4"/>
+        <circle cx="660" cy="203" r="4"/>
+        <circle cx="660" cy="283" r="4"/>
+        <circle cx="660" cy="363" r="4"/>
+      </g>
+
+      <g font-family="Segoe UI,Roboto,Arial,sans-serif">
+        <rect x="660" y="15" width="215" height="56" rx="10"
+              fill="#fffaf3" stroke="#f5dcc0" stroke-width="1.8"/>
+        <text x="678" y="38" font-size="14" font-weight="800" fill="#1f1105">RFID RC522</text>
+        <text x="678" y="58" font-size="11" fill="#5c4025">10 · 13 · 11 · 12 · 9 · 3,3 В · GND</text>
+
+        <rect x="660" y="95" width="215" height="56" rx="10"
+              fill="#fffaf3" stroke="#f5dcc0" stroke-width="1.8"/>
+        <text x="678" y="118" font-size="14" font-weight="800" fill="#1f1105">Сервопривод</text>
+        <text x="678" y="138" font-size="11" fill="#5c4025">D6 · 5 В · GND</text>
+
+        <rect x="660" y="175" width="215" height="56" rx="10"
+              fill="#fffaf3" stroke="#f5dcc0" stroke-width="1.8"/>
+        <text x="678" y="198" font-size="14" font-weight="800" fill="#1f1105">Зелёный светодиод</text>
+        <text x="678" y="218" font-size="11" fill="#5c4025">D7 · 220 Ом · GND</text>
+
+        <rect x="660" y="255" width="215" height="56" rx="10"
+              fill="#fffaf3" stroke="#f5dcc0" stroke-width="1.8"/>
+        <text x="678" y="278" font-size="14" font-weight="800" fill="#1f1105">Красный светодиод</text>
+        <text x="678" y="298" font-size="11" fill="#5c4025">D8 · 220 Ом · GND</text>
+
+        <rect x="660" y="335" width="215" height="56" rx="10"
+              fill="#fffaf3" stroke="#f5dcc0" stroke-width="1.8"/>
+        <text x="678" y="358" font-size="14" font-weight="800" fill="#1f1105">Пьезо-динамик</text>
+        <text x="678" y="378" font-size="11" fill="#5c4025">D5 · GND</text>
+      </g>
+    </svg>
+
+    <div class="note">
+      <strong>Важно:</strong> RC522 питается от <b>3,3 В</b>, а не от 5 В — иначе модуль
+      выходит из строя. Линии данных SPI (10, 11, 12, 13) при этом работают нормально.
+    </div>
+  </section>
+
+  <!-- 5 · МАКЕТ ВЖИВУЮ -->
+  <section class="slide">
+    <h2>Макет вживую</h2>
+    <p class="subtitle" style="margin-bottom:16px;">
+      Слева — схема сборки на макетной плате, справа — собранный и проверенный макет.
+    </p>
+    <div class="grid">
+      <figure style="margin:0;">
+        <img class="scheme-img" src="a.jpg" alt="Схема">
+        <figcaption style="text-align:center;font-size:14px;color:var(--muted);margin-top:8px;">
+          Схема сборки
+        </figcaption>
+      </figure>
+      <figure style="margin:0;">
+        <img class="photo-img" src="b.png" alt="Фото">
+        <figcaption style="text-align:center;font-size:14px;color:var(--muted);margin-top:8px;">
+          Собранный макет
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 6 · АЛГОРИТМ -->
+  <section class="slide">
+    <h2>Алгоритм работы</h2>
+
+    <svg class="scheme-img" viewBox="0 0 1000 400" role="img"
+         aria-label="Блок-схема алгоритма работы домофона">
+      <defs>
+        <marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5"
+                markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#c2410c"/>
+        </marker>
+      </defs>
+
+      <g font-family="Segoe UI,Roboto,Arial,sans-serif">
+
+        <rect x="20" y="40" width="150" height="64" rx="12"
+              fill="#fff7ed" stroke="#c2410c" stroke-width="2"/>
+        <text x="95" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#1f1105">Приложили карту?</text>
+
+        <rect x="230" y="40" width="150" height="64" rx="12"
+              fill="#fffaf3" stroke="#f5dcc0" stroke-width="2"/>
+        <text x="305" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#1f1105">Читаем UID</text>
+
+        <polygon points="520,28 620,72 520,116 420,72"
+                 fill="#ffedd5" stroke="#f97316" stroke-width="2"/>
+        <text x="520" y="77" text-anchor="middle" font-size="13" font-weight="700" fill="#1f1105">UID совпал?</text>
+
+        <rect x="700" y="40" width="280" height="64" rx="12"
+              fill="#fff7ed" stroke="#c2410c" stroke-width="2"/>
+        <text x="840" y="70" text-anchor="middle" font-size="13" font-weight="700" fill="#1f1105">Серво 90° · зелёный LED</text>
+        <text x="840" y="90" text-anchor="middle" font-size="12" fill="#5c4025">плюс приветственный бип</text>
+
+        <rect x="755" y="160" width="170" height="60" rx="12"
+              fill="#fffaf3" stroke="#f5dcc0" stroke-width="2"/>
+        <text x="840" y="196" text-anchor="middle" font-size="13" font-weight="700" fill="#1f1105">Пауза 3 секунды</text>
+
+        <rect x="755" y="275" width="170" height="60" rx="12"
+              fill="#fffaf3" stroke="#f5dcc0" stroke-width="2"/>
+        <text x="840" y="311" text-anchor="middle" font-size="13" font-weight="700" fill="#1f1105">Серво 0° — закрыто</text>
+
+        <rect x="430" y="160" width="180" height="60" rx="12"
+              fill="#fffaf3" stroke="#f5dcc0" stroke-width="2"/>
+        <text x="520" y="196" text-anchor="middle" font-size="13" font-weight="700" fill="#1f1105">wrongCount++</text>
+
+        <rect x="395" y="275" width="250" height="60" rx="12"
+              fill="#fef3c7" stroke="#eab308" stroke-width="2"/>
+        <text x="520" y="300" text-anchor="middle" font-size="13" font-weight="800" fill="#7a5a00">Сигнализация</text>
+        <text x="520" y="320" text-anchor="middle" font-size="12" fill="#3a2e00">мигаем красным и пищим</text>
+
+        <g stroke="#c2410c" stroke-width="2" fill="none" marker-end="url(#ah2)">
+          <path d="M170,72 L226,72"/>
+          <path d="M380,72 L416,72"/>
+          <path d="M620,72 L696,72"/>
+          <path d="M520,118 L520,156"/>
+          <path d="M840,106 L840,156"/>
+          <path d="M840,222 L840,271"/>
+          <path d="M520,222 L520,271"/>
+          <path d="M428,190 L97,190 L97,108"/>
+        </g>
+
+        <g font-size="12" font-weight="700" fill="#c2410c">
+          <text x="648" y="62">ДА</text>
+          <text x="536" y="146">НЕТ</text>
+          <text x="536" y="252">3 ошибки</text>
+          <text x="130" y="180">меньше 3</text>
+        </g>
+      </g>
+    </svg>
+
+    <p style="margin-top:6px;">
+      После каждого считывания стоит пауза <code>delay(1000)</code> — антидребезг,
+      чтобы одна и та же карта не считалась несколько раз подряд.
+    </p>
+  </section>
+
+  <!-- 7 · КОД: ПОДКЛЮЧЕНИЕ БИБЛИОТЕК -->
+  <section class="slide">
+    <h2>Скетч: подключение библиотек и пинов</h2>
+    <p class="subtitle" style="margin-bottom:10px;">
+      Сначала подключаем библиотеки и задаём пины.
+    </p>
+
+    <div class="code"><span class="c">#include</span> &lt;SPI.h&gt;
+<span class="c">#include</span> &lt;MFRC522.h&gt;
+<span class="c">#include</span> &lt;Servo.h&gt;
+
+<span class="k">#define</span> SS_PIN     10
+<span class="k">#define</span> RST_PIN     9
+<span class="k">#define</span> LED_GREEN   7
+<span class="k">#define</span> LED_RED     8
+<span class="k">#define</span> BUZZER      5
+<span class="k">#define</span> SERVO_PIN   6
+
+<span class="n">String</span> tag_UID = <span class="s">"B0D91655"</span>;   <span class="c">// UID правильной карты</span></div>
+
+    <p style="margin-top:14px;">Дальше — функция, которая считывает UID и переводит его в строку:</p>
+
+    <div class="code"><span class="n">boolean</span> readID() {
+  <span class="k">if</span> (!mfrc522.PICC_IsNewCardPresent()) <span class="k">return</span> false;
+  <span class="k">if</span> (!mfrc522.PICC_ReadCardSerial())   <span class="k">return</span> false;
+
+  tagID = <span class="s">""</span>;
+  <span class="k">for</span> (<span class="n">uint8_t</span> i = 0; i &lt; mfrc522.uid.size; i++) {
+    <span class="k">if</span> (mfrc522.uid.uidByte[i] &lt; 0x10) tagID += <span class="s">"0"</span>;
+    tagID += <span class="n">String</span>(mfrc522.uid.uidByte[i], HEX);
+  }
+  tagID.toUpperCase();
+
+  mfrc522.PICC_HaltA();
+  mfrc522.PCD_StopCrypto1();
+  <span class="k">return</span> true;
+}</div>
+
+    <div class="note">
+      <strong>Зачем <code>if &lt; 0x10</code>:</strong> байт <code>0x0A</code> иначе
+      превратится в <code>"A"</code> вместо <code>"0A"</code> — и UID не совпадёт.
+    </div>
+  </section>
+
+  <!-- 8 · КОД: ДОСТУП -->
+  <section class="slide">
+    <h2>Скетч: доступ и сигнализация</h2>
+
+    <div class="code"><span class="c">// основная логика в loop()</span>
+<span class="k">if</span> (tagID == tag_UID) {
+  wrongCount = 0;
+  grantAccess();                  <span class="c">// открыть дверь</span>
+} <span class="k">else</span> {
+  wrongCount++;
+  denyAccess();                   <span class="c">// красный + низкий бип</span>
+  <span class="k">if</span> (wrongCount &gt;= MAX_WRONG) alarmMode = true;
+}</div>
+
+    <div class="code"><span class="c">// доступ разрешён</span>
+<span class="n">void</span> grantAccess() {
+  digitalWrite(LED_GREEN, HIGH);
+  tone(BUZZER, 1800); delay(150);
+  noTone(BUZZER);
+
+  doorServo.write(SERVO_OPEN);    <span class="c">// 90° — открыто</span>
+  delay(OPEN_TIME_MS);            <span class="c">// 3 секунды</span>
+
+  doorServo.write(SERVO_CLOSED);  <span class="c">// 0° — закрыто</span>
+  digitalWrite(LED_GREEN, LOW);
+}</div>
+
+    <div class="note">
+      <strong>Режим сигнализации:</strong> пока <code>alarmMode</code> включён, плата
+      мигает красным и пищит, но продолжает опрашивать считыватель. Если приложить
+      правильную карту — сигнализация сбрасывается и дверь открывается.
+    </div>
+  </section>
+
+  <!-- 9 · СКЕТЧ: ЧТЕНИЕ UID -->
+  <section class="slide">
+    <h2>Скетч: чтение UID карты</h2>
+    <p class="subtitle" style="margin-bottom:10px;">
+      Отдельный скетч, который просто читает UID и выводит его в монитор порта.
+      Удобно, чтобы узнать UID своей карты.
+    </p>
+
+    <div class="code"><span class="c">#include</span> &lt;SPI.h&gt;
+<span class="c">#include</span> &lt;MFRC522.h&gt;
+
+<span class="k">#define</span> SS_PIN   10
+<span class="k">#define</span> RST_PIN  9
+
+MFRC522 mfrc522(SS_PIN, RST_PIN);
+
+<span class="n">void</span> setup() {
+  Serial.begin(<span class="n">9600</span>);
+  SPI.begin();
+  mfrc522.PCD_Init();
+  Serial.println(<span class="s">"Приложите карту к считывателю..."</span>);
+}
+
+<span class="n">void</span> loop() {
+  <span class="c">// ждём новую карту</span>
+  <span class="k">if</span> (!mfrc522.PICC_IsNewCardPresent()) <span class="k">return</span>;
+  <span class="k">if</span> (!mfrc522.PICC_ReadCardSerial())   <span class="k">return</span>;
+
+  Serial.print(<span class="s">"UID: "</span>);
+  <span class="k">for</span> (<span class="n">byte</span> i = 0; i &lt; mfrc522.uid.size; i++) {
+    <span class="k">if</span> (mfrc522.uid.uidByte[i] &lt; 0x10) Serial.print(<span class="s">"0"</span>);
+    Serial.print(mfrc522.uid.uidByte[i], HEX);
+  }
+  Serial.println();
+
+  mfrc522.PICC_HaltA();
+  delay(<span class="n">1000</span>);  <span class="c">// антидребезг</span>
+}</div>
+
+    <div class="note">
+      <strong>Как пользоваться:</strong> залей скетч, открой монитор порта на 9600 бод,
+      приложи карту — увидишь её UID. Это число вставляется в <code>tag_UID</code>
+      в основном скетче домофона.
+    </div>
+  </section>
+
+  <!-- 10 · ЭТАПЫ -->
+  <section class="slide">
+    <h2>Этапы работы</h2>
+    <ol class="steps">
+      <li><b>Идея и схема</b> — решил, что дверью будет управлять сервопривод.</li>
+      <li><b>Сборка макета</b> — модули на макетной плате, питание 5 В.</li>
+      <li><b>Подключение RC522</b> — разобрался с шиной SPI и пином RST.</li>
+      <li><b>Чтение UID</b> — проверил в мониторе порта, что карта читается стабильно.</li>
+      <li><b>Логика доступа</b> — сравнение UID, сервопривод, светодиоды, звук.</li>
+      <li><b>Сигнализация</b> — счётчик ошибок и режим тревоги.</li>
+      <li><b>Отладка и оформление</b> — тесты, замеры углов, эта презентация.</li>
+    </ol>
+  </section>
+
+  <!-- 11 · ПРИМЕЧАНИЕ И БАГИ -->
+  <section class="slide">
+    <h2>Примечание и баги в проекте</h2>
+    <p class="lead">
+      Главная проблема была не в железе, а в коде: RC522 отказывался работать
+      без корректно написанных функций.
+    </p>
+    <div class="grid" style="margin-top:20px;">
+      <div class="card">
+        <strong>Питание RC522</strong>
+        <ul>
+          <li>Модуль требует ровно 3,3 В</li>
+          <li>От 5 В выходит из строя</li>
+        </ul>
+      </div>
+      <div class="card">
+        <strong>Двойное считывание</strong>
+        <ul>
+          <li>Одна карта читалась 3–4 раза подряд</li>
+          <li>Помог <code>delay(1000)</code> после чтения</li>
+        </ul>
+      </div>
+      <div class="card">
+        <strong>Дрожание сервопривода</strong>
+        <ul>
+          <li>При старте дёргался и жужжал</li>
+          <li>Помогла запись <code>SERVO_CLOSED</code> в <code>setup()</code></li>
+        </ul>
+      </div>
+      <div class="card">
+        <strong>Формат UID</strong>
+        <ul>
+          <li>Ведущие нули терялись при переводе в HEX</li>
+          <li>Пришлось дописывать <code>"0"</code> вручную</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12 · ПЛЮСЫ И МИНУСЫ ИИ -->
+  <section class="slide">
+    <h2>Плюсы и минусы ИИ в работе</h2>
+    <div class="grid">
+      <div class="card">
+        <strong>Плюсы</strong>
+        <ul>
+          <li>Быстро объяснил, как работает SPI и RC522</li>
+          <li>Помог с разметкой HTML и CSS для презентации</li>
+          <li>Подсказал, где искать причину «модуль не отвечает»</li>
+          <li>Нарисовал схемы по моему описанию</li>
+        </ul>
+      </div>
+      <div class="card">
+        <strong>Минусы</strong>
+        <ul>
+          <li>Иногда предлагал несуществующие пины и функции</li>
+          <li>Код приходилось проверять на реальной плате</li>
+          <li>Гладкий, но пустой текст — переписывал своими словами</li>
+          <li>Готовые схемы не всегда совпадали с моей схемой</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note">
+      <strong>Вывод:</strong> ИИ — это ускоритель работы и хороший помощник
+      в разработке: он не раз помог найти мелкую ошибку в коде и баги.
+    </div>
+    <div class="note">
+      <strong>Примечание:</strong> ИИ ускоряет работу, но если не разбираться
+      в программировании, проект всё равно потребует много времени и правок промпта.
+    </div>
+  </section>
+
+  <!-- 13 · ПРОГРАММИСТ И ИИ -->
+  <section class="slide">
+    <h2>Программист и ИИ: главный вывод</h2>
+
+    <p class="final-lead">
+      ИИ — это мощный ускоритель, но не замена программисту. Он подсказывает,
+      объясняет и черновит код, однако <strong>решение, проверку и ответственность</strong>
+      всё равно несёт человек.
+    </p>
+
+    <div class="grid" style="margin-top:20px;">
+      <div class="card">
+        <strong>Что ИИ делает хорошо</strong>
+        <ul>
+          <li>Быстро объясняет незнакомые модули и протоколы</li>
+          <li>Черновит код и разметку, экономит время</li>
+          <li>Подсказывает, где искать причину ошибки</li>
+        </ul>
+      </div>
+      <div class="card">
+        <strong>Что остаётся за человеком</strong>
+        <ul>
+          <li>Понимать, <b>почему</b> код работает, а не только что он работает</li>
+          <li>Проверять каждую мелочь на реальной плате</li>
+          <li>Собирать всё воедино и отлаживать</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="note danger">
+      <strong>Главная ловушка:</strong> стоит внести <b>одну маленькую правку</b> —
+      и приходится заново пересобирать проект и вручную вычищать все баги,
+      которые она потянула за собой. Чем меньше понимаешь код, тем дороже
+      обходится каждая такая «мелочь».
+    </div>
+
+    <div class="final-close">
+      <strong>Вывод:</strong> ИИ ускоряет работу, но не заменяет понимание.
+      Проблема не в том, что «кода нет» — код есть всегда, — а в том, что
+      без понимания <b>что именно делает каждая строка</b>, любая правка
+      превращается в пересборку проекта и ручной поиск багов. Ценность
+      программиста — не в написанном коде, а в том, что он понимает,
+      <b>почему</b> этот код работает.
+    </div>
+  </section>
+
+  <!-- 14 · ИТОГ -->
+  <section class="slide">
+    <h2>Итог</h2>
+
+    <p class="final-lead">
+      Из набора Arduino, считывателя RC522 и сервопривода получился рабочий
+      макет домофона: карта открывает дверь, чужая карта — отказ,
+      три ошибки подряд — сигнализация.
+    </p>
+
+    <p>
+      Проект «Домофон» показал главное: ИИ, который я использовал, —
+      неплохой инструмент разработки, но без навыков программирования
+      он требует колоссального количества времени. Автоматизация проекта —
+      это не только код, но и правильное железо. Одна ошибка в питании
+      модуля ломает всю работу, даже если прошивка написана верно.
+      А ещё важна аккуратность в мелочах — например, чтобы UID карты
+      сравнивался правильно, нужно не потерять ведущие нули при переводе в HEX.
+      <strong>И главное: дело не в том, есть ли код — он есть всегда.
+      Дело в понимании. Если не понимаешь, что делает каждая строка,
+      одна маленькая правка тянет за собой полную пересборку проекта
+      и ручную отладку всех багов. Понимание этого важнее скорости.</strong>
+    </p>
+
+    <div class="final-close">
+      <strong>Спасибо за внимание.</strong>
+    </div>
+  </section>
+
+</div>
+
+<!-- НАВИГАЦИЯ -->
+<div class="nav" id="nav">
+  <button id="prevBtn" aria-label="Назад">‹</button>
+  <div class="counter"><span id="curNum">1</span> / <span id="totalNum">14</span></div>
+  <button id="nextBtn" aria-label="Вперёд">›</button>
+  <div class="sep"></div>
+  <button class="fs" id="fsBtn" aria-label="На весь экран">
+    <svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+  </button>
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const dotsWrap = document.getElementById('dots');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const curNum = document.getElementById('curNum');
+  const totalNum = document.getElementById('totalNum');
+  const fsBtn = document.getElementById('fsBtn');
+  let current = 0;
+
+  slides.forEach((_, i) => {
+    const dot = document.createElement('span');
+    dot.className = 'dot' + (i === 0 ? ' active' : '');
+    dot.addEventListener('click', () => goTo(i));
+    dotsWrap.appendChild(dot);
+  });
+  const dots = Array.from(dotsWrap.children);
+
+  function updateUI() {
+    slides.forEach((s, i) => {
+      s.classList.toggle('active', i === current);
+      s.classList.toggle('prev', i < current);
+    });
+    dots.forEach((d, i) => d.classList.toggle('active', i === current));
+    curNum.textContent = current + 1;
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === slides.length - 1;
+  }
+
+  function goTo(index) {
+    if (index < 0 || index >= slides.length) return;
+    current = index;
+    updateUI();
+  }
+
+  prevBtn.addEventListener('click', () => goTo(current - 1));
+  nextBtn.addEventListener('click', () => goTo(current + 1));
+
+  let wheelLock = false;
+
+  document.addEventListener('wheel', (e) => {
+    const slide = slides[current];
+
+    const canScrollDown = slide.scrollTop + slide.clientHeight < slide.scrollHeight - 2;
+    const canScrollUp   = slide.scrollTop > 2;
+    if (e.deltaY > 0 && canScrollDown) return;
+    if (e.deltaY < 0 && canScrollUp)   return;
+
+    e.preventDefault();
+    if (wheelLock) return;
+    if (Math.abs(e.deltaY) < 8) return;
+
+    wheelLock = true;
+    goTo(current + (e.deltaY > 0 ? 1 : -1));
+    setTimeout(() => { wheelLock = false; }, 500);
+  }, { passive: false });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
+      e.preventDefault(); goTo(current + 1);
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') {
+      e.preventDefault(); goTo(current - 1);
+    } else if (e.key === 'Home') {
+      e.preventDefault(); goTo(0);
+    } else if (e.key === 'End') {
+      e.preventDefault(); goTo(slides.length - 1);
+    } else if (e.key === 'f' || e.key === 'F' || e.key === 'а' || e.key === 'А') {
+      e.preventDefault(); toggleFullscreen();
+    }
+  });
+
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.();
+    } else {
+      document.exitFullscreen?.();
+    }
+  }
+  fsBtn.addEventListener('click', toggleFullscreen);
+
+  totalNum.textContent = slides.length;
+  updateUI();
+</script>
+
+</body>
+</html>
